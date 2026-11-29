@@ -8,9 +8,9 @@
  * このスクリプトは**貼り付け用の冪等な SQL を出力する**役割に徹する。
  * 出力を Supabase ダッシュボードの SQL Editor で実行すること。
  *
- * 使い方:
- *   npx tsx scripts/setup-cron.ts --env=staging
- *   npx tsx scripts/setup-cron.ts --env=production
+ * 使い方（端末に出さずクリップボードへ。docs/EDGE_FUNCTIONS.md）:
+ *   npx tsx scripts/setup-cron.ts --env=staging | pbcopy
+ *   npx tsx scripts/setup-cron.ts --env=production | pbcopy
  *
  * 注意:
  *   - Edge Function を呼ぶジョブは、対象関数がデプロイ済みであること
@@ -33,6 +33,7 @@ interface EdgeFunctionJob {
    * 指定すると、この条件が真のときだけ Edge Function を呼ぶ（SQL の WHERE 句）。
    * 空振りの呼び出しでも pg_net のキュー・レスポンス行が書かれ、チェックポイントの
    * 書き出しと fsync が5分毎に発生して Disk IO Budget を削るため、処理対象が無いときは呼ばない。
+   * 長い条件は改行で区切って書く（1 行が長いと、端末の折り返しからコピーしたときに空白が落ちる。#292）
    */
   onlyIf?: string
   description: string
@@ -59,8 +60,10 @@ const JOBS: Job[] = [
     schedule: '*/5 * * * *',
     functionName: 'generate-embeddings',
     // 3 は generate-embeddings の MAX_RETRY_COUNT と揃える
-    onlyIf:
-      'EXISTS (SELECT 1 FROM public.recipes WHERE title_embedding IS NULL AND embedding_retry_count < 3)',
+    onlyIf: [
+      'EXISTS (SELECT 1 FROM public.recipes',
+      '  WHERE title_embedding IS NULL AND embedding_retry_count < 3)',
+    ].join('\n'),
     description: '埋め込みベクトル生成（5分毎。未生成レシピがあるときだけ呼ぶ）',
   },
   {
@@ -70,8 +73,12 @@ const JOBS: Job[] = [
     // 3 は NOTE_IMAGE_MAX_ATTEMPTS、10 分は claim_note_image_generations の「生成中のまま止まった」の判定と揃える。
     // 判定に NULL を使わない（image_status で明示的に持つ）。列が NULL に戻っただけで全件の生成が走らないように。
     // 止まった生成中の行は試行回数を問わず呼ぶ（最後の試行で止まった行を failed にするのも claim の中なので）
-    onlyIf:
-      "EXISTS (SELECT 1 FROM public.recipe_notes WHERE (image_status = 'pending' AND image_retry_count < 3) OR (image_status = 'generating' AND image_generation_started_at < now() - interval '10 minutes'))",
+    onlyIf: [
+      'EXISTS (SELECT 1 FROM public.recipe_notes WHERE',
+      "  (image_status = 'pending' AND image_retry_count < 3)",
+      "  OR (image_status = 'generating'",
+      "    AND image_generation_started_at < now() - interval '10 minutes'))",
+    ].join('\n'),
     description: 'マイレシピの AI 画像の作り直し（5分毎。作る対象があるときだけ呼ぶ。登録直後の生成はアプリが呼ぶ）',
   },
   {
@@ -142,7 +149,7 @@ function loadEnv(): { supabaseUrl: string; supabaseKey: string; envName: string 
 
 /** Edge Function を叩く net.http_post 呼び出し */
 function httpPostSql(functionUrl: string, supabaseKey: string, onlyIf?: string): string {
-  const where = onlyIf ? `\n  WHERE ${onlyIf}` : ''
+  const where = onlyIf ? `\n  WHERE ${onlyIf.split('\n').join('\n    ')}` : ''
   return `  SELECT net.http_post(
     url := '${functionUrl}',
     headers := jsonb_build_object(
@@ -198,13 +205,18 @@ function main(): void {
   console.log('SELECT jobname, schedule, active FROM cron.job ORDER BY jobname;')
   console.log('')
   // unschedule は同名ジョブしか外さない。旧手順でダッシュボードから作った別名ジョブが残ると二重に動く
-  const names = JOBS.map((job) => `'${job.name}'`).join(', ')
+  const names = JOBS.map((job) => `'${job.name}'`).join(',\n  ')
   console.log('-- 定義に無いジョブ（0行であること。残っていれば cron.unschedule(jobname) で外す）')
-  console.log(`SELECT jobid, jobname, schedule FROM cron.job WHERE jobname NOT IN (${names});`)
+  console.log(`SELECT jobid, jobname, schedule FROM cron.job\nWHERE jobname NOT IN (\n  ${names}\n);`)
   console.log('')
-  console.log('-- 直近の実行結果')
+  // SQL が壊れていても cron.schedule は通り、実行のたびに失敗するだけなので、登録の結果からは気付けない
+  console.log('-- 直近の実行結果（5 分ほど待って、failed が無いこと。#292）')
   console.log(
-    'SELECT j.jobname, d.status, d.start_time FROM cron.job_run_details d JOIN cron.job j USING (jobid) ORDER BY d.start_time DESC LIMIT 20;'
+    [
+      'SELECT j.jobname, d.status, d.start_time, d.return_message',
+      'FROM cron.job_run_details d JOIN cron.job j USING (jobid)',
+      'ORDER BY d.start_time DESC LIMIT 20;',
+    ].join('\n')
   )
 }
 
