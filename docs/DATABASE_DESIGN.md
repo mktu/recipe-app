@@ -85,7 +85,7 @@
 - `title`: String
 - `ingredients`: JSONB (材料。例: `[{"name": "なす", "amount": "2本"}]`)
 - `steps`: JSONB (調理手順の配列。例: `["なすを乱切りにする", "炒める"]`)
-- `image_key`: String (旧プリセット画像の識別子。#292 で全行を NULL にし、アプリからは読み書きしない。列は削除待ち)
+- `image_key`: String (旧プリセット画像の識別子。#292 で全行を NULL にし、アプリからは渡さない。`update_recipe_note`・`complete_note_image_generation` はまだ参照しているので、列を消すときは RPC も置き換える〔#298〕)
 - `servings`: String (「2人分」など。任意)
 - `generated_image_url`: String (AI で作った画像の公開 URL。#287)
 - `image_status`: String (`none` / `pending` / `generating` / `ready` / `failed`。既定 `none`)

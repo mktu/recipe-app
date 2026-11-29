@@ -252,7 +252,7 @@ graph TB
 | `/api/recipes/[id]` | GET/PATCH/DELETE | IDトークン | レシピ詳細取得・更新（メモ）・削除 |
 | `/api/recipes/list` | POST | IDトークン | 一覧取得（Edge Function経由） |
 | `/api/recipes/parse` | POST | IDトークン | URL解析（JSON-LD / __NEXT_DATA__ / OGP） |
-| `/api/notes` | POST | IDトークン | レシピノート作成（ノート行と図鑑のレシピ行を対で作る。食材 ID はサーバー側で材料名から解決し、この処理は LINE の Markdown 登録と共通の `saveRecipeNote`。`imageKey` は `parseNoteFields` で検証し不正なら 400） |
+| `/api/notes` | POST | IDトークン | レシピノート作成（ノート行と図鑑のレシピ行を対で作る。食材 ID はサーバー側で材料名から解決し、この処理は LINE の Markdown 登録と共通の `saveRecipeNote`） |
 | `/api/notes/[id]` | GET/PUT | IDトークン | レシピノートの取得・更新（PUT は全項目置き換え。食材 ID はサーバー側で材料名から解決） |
 | `/api/track/recipe/[id]` | GET/POST | POSTのみIDトークン | 閲覧記録（GET: LINE用リダイレクト・認証不要、POST: LIFF用） |
 | `/api/webhook/line` | POST | LINE署名検証 | LINE Webhook（`validateSignature`） |

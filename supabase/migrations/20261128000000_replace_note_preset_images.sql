@@ -8,7 +8,20 @@
 --
 -- image_key 列・RPC の p_image_key 引数・note_placeholder_image_url はまだ消さない。
 -- migration（GitHub Actions）とアプリ（Vercel）のデプロイは並行で順番が決まっておらず、
--- 列を先に消すと、古いアプリの select（image_key を含む）が落ちる。本番に出たあとの別の migration で消す
+-- 列を先に消すと、古いアプリの select（image_key を含む）が落ちる。本番に出たあとの別の migration で消す（#298）
+
+-- image_url の組み立てからプリセットを外す（引数は変えない）。
+-- 古いアプリで開いていた編集フォームは image_key を送り返すので、プリセットを残すと、
+-- ここで外した image_key が戻り、AI 画像ができてもプリセットが勝つ
+CREATE OR REPLACE FUNCTION note_image_url(p_image_key TEXT, p_generated_image_url TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT p_generated_image_url
+$$;
+
+COMMENT ON FUNCTION note_image_url(TEXT, TEXT) IS 'recipes.image_url に入れる値。AI 画像の URL。無ければ NULL（表示側が表紙を出す）。p_image_key は使わない（#292。列と一緒に消す）';
 
 WITH replaced AS (
   UPDATE recipe_notes SET
