@@ -192,7 +192,7 @@ npm run backfill:embeddings
 # Edge Functions ビルド（共有ロジック変更後に実行）
 npm run functions:build
 
-# DB 型定義更新
+# DB 型定義更新（今のファイルと書式が違い全行が差分になる: docs/SUPABASE_LOCAL.md）
 supabase gen types typescript --local > src/types/database.ts
 ```
 

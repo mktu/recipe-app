@@ -104,7 +104,7 @@
 > どうかを後から選べるようにするため。UNIQUE は NULL を複数許すので nullable のまま1対1を保証できる。
 
 **書き込みは RPC 経由。** ノート行・レシピ行・`recipe_ingredients`・`unmatched_ingredients` は
-`create_recipe_note` / `update_recipe_note`（`supabase/migrations/20260913000000_add_recipe_notes.sql`）
+`create_recipe_note` / `update_recipe_note`（何度も作り直しているので、定義は `supabase/migrations/` の最も新しいものを見る）
 にまとめてある。PostgREST はリクエスト1本が1トランザクションのため、supabase-js を複数回呼ぶ形では
 原子性を張れない。削除は専用 RPC を持たず、対のレシピ行を消せば CASCADE でノートも消える。
 

@@ -91,11 +91,12 @@ supabase migration up   # 未適用分だけ当てる。手で入れたデータ
 
 `supabase db reset` でも揃うが、seed 以外のデータ（`npm run seed:dev` で入れたもの等）は消える。
 
-### `supabase gen types` の出力をそのまま上書きしない
+### `supabase gen types` の出力は、今の `database.ts` と書式が違う
 
-Supabase CLI v3.0.0 の `supabase gen types typescript --local` は、関数の `Args` が欠けて書式も崩れた
-`database.ts` を出した（#298）。上書きすると型が壊れる。`git diff` で差分が変えた列・引数だけかを見て、
-崩れていたら生成をやめ、変わった行だけを手で直す。
+`supabase gen types typescript --local` は、整形されていない書式で出力する。生成器が新しく、`ComputedFields` や `NonNullable<Json>` も混ざる。
+中身は正しいが、上書きすると全行が差分になり、壊れたように見える（#298）。
+CLI を v2.122.1（CI の固定版）にしても同じ出力だった。
+スキーマの変更だけを入れたいときは、変わった列・引数の行だけを手で反映する。
 
 ### レシピ取得には `supabase functions serve` が別途必要
 

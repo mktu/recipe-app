@@ -159,7 +159,7 @@ export async function fetchRecipeNoteById(
  * ノートを更新し、図鑑のレシピ行へ書き戻す。
  *
  * **全項目の置き換え**であり、部分更新ではない。`UpdateRecipeNoteInput` は
- * 画像・分量・メモ・調理時間も必須にしてあるので、消したい場合だけ `null` を渡す。
+ * 分量・メモ・調理時間も必須にしてあるので、消したい場合だけ `null` を渡す。
  *
  * タイトルが変わった場合は RPC 側で `title_embedding` を NULL に落とすため、
  * generate-embeddings が次回実行時に拾い直す。
