@@ -176,7 +176,6 @@ export type Database = {
           generated_image_url: string | null
           id: string
           image_generation_started_at: string | null
-          image_key: string | null
           image_retry_count: number
           image_status: string
           ingredients: Json
@@ -192,7 +191,6 @@ export type Database = {
           generated_image_url?: string | null
           id?: string
           image_generation_started_at?: string | null
-          image_key?: string | null
           image_retry_count?: number
           image_status?: string
           ingredients?: Json
@@ -208,7 +206,6 @@ export type Database = {
           generated_image_url?: string | null
           id?: string
           image_generation_started_at?: string | null
-          image_key?: string | null
           image_retry_count?: number
           image_status?: string
           ingredients?: Json
@@ -387,7 +384,6 @@ export type Database = {
       create_recipe_note: {
         Args: {
           p_cooking_time_minutes?: number
-          p_image_key?: string
           p_ingredient_ids: string[]
           p_ingredients: Json
           p_memo?: string
@@ -461,7 +457,6 @@ export type Database = {
       update_recipe_note: {
         Args: {
           p_cooking_time_minutes?: number
-          p_image_key?: string
           p_ingredient_ids: string[]
           p_ingredients: Json
           p_memo?: string

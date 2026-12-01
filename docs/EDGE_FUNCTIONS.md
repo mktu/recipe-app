@@ -205,9 +205,9 @@ LINE Developers console の「あなたのユーザーID」でも取れるが、
 まずこのファイルを直す（ダッシュボードで直接いじると次の貼り直しで消える）。
 
 ```bash
-# 貼り付け用の冪等な SQL を出力する（DB は変更しない）
-npx tsx scripts/setup-cron.ts --env=staging
-npx tsx scripts/setup-cron.ts --env=production
+# 貼り付け用の冪等な SQL をクリップボードに入れる（DB は変更しない）
+npx tsx scripts/setup-cron.ts --env=staging | pbcopy
+npx tsx scripts/setup-cron.ts --env=production | pbcopy
 ```
 
 出力を Supabase ダッシュボードの SQL Editor で実行する。各ジョブは
@@ -225,6 +225,10 @@ npx tsx scripts/setup-cron.ts --env=production
 
 **注意:**
 - **対象の Edge Function をデプロイした後**に SQL を流すこと
+- **出力を端末からコピーしない（`| pbcopy` で取る）。** 長い行の折り返し位置で空白が落ち、
+  `ANDimage_generation_started_at` のような構文エラーになった（#292）。**SQL が壊れていても `cron.schedule` は通り**、
+  ジョブは登録・有効のまま、実行のたびに失敗する。貼ったら 5 分ほど待ち、出力末尾の「直近の実行結果」で
+  `failed` が無いことを確かめる（`return_message` にエラーが出る）
 - 出力 SQL には secret key が平文で入り、`cron.job` テーブルにも残る。
   キーをローテーションしたらスクリプトを流し直して貼り替える
 - pg_cron のタイムアウトは最大5秒

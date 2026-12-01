@@ -85,7 +85,6 @@
 - `title`: String
 - `ingredients`: JSONB (材料。例: `[{"name": "なす", "amount": "2本"}]`)
 - `steps`: JSONB (調理手順の配列。例: `["なすを乱切りにする", "炒める"]`)
-- `image_key`: String (旧プリセット画像の識別子。#292 で全行を NULL にし、アプリからは渡さない。`update_recipe_note`・`complete_note_image_generation` はまだ参照しているので、列を消すときは RPC も置き換える〔#298〕)
 - `servings`: String (「2人分」など。任意)
 - `generated_image_url`: String (AI で作った画像の公開 URL。#287)
 - `image_status`: String (`none` / `pending` / `generating` / `ready` / `failed`。既定 `none`)
@@ -105,12 +104,12 @@
 > どうかを後から選べるようにするため。UNIQUE は NULL を複数許すので nullable のまま1対1を保証できる。
 
 **書き込みは RPC 経由。** ノート行・レシピ行・`recipe_ingredients`・`unmatched_ingredients` は
-`create_recipe_note` / `update_recipe_note`（`supabase/migrations/20260913000000_add_recipe_notes.sql`）
+`create_recipe_note` / `update_recipe_note`（何度も作り直しているので、定義は `supabase/migrations/` の最も新しいものを見る）
 にまとめてある。PostgREST はリクエスト1本が1トランザクションのため、supabase-js を複数回呼ぶ形では
 原子性を張れない。削除は専用 RPC を持たず、対のレシピ行を消せば CASCADE でノートも消える。
 
-**AI 画像（#287）は `generated_image_url` に持ち、RPC が `note_image_url()` で
-`recipes.image_url`（表示用の写し）を組み立てる。** 表示側は `image_url` だけを読むので、
+**AI 画像（#287）は `generated_image_url` に持ち、RPC が
+`recipes.image_url`（表示用の写し）に写す。** 表示側は `image_url` だけを読むので、
 図鑑側はノートを知らないまま画像を出せる。`update_recipe_note` は保存のたびに `image_url` を作り直すので、
 `image_url` に直接書くと次の編集で消える。列にはパスでなく公開 URL を持つ（SQL は Supabase の URL を知らない）。
 
