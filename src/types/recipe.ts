@@ -123,6 +123,16 @@ export interface RecipeNoteDetail {
   cookingTimeMinutes: number | null
 }
 
+/** マイレシピの AI 画像の生成状態（`recipe_notes.image_status`） */
+export type NoteImageStatus = 'none' | 'pending' | 'generating' | 'ready' | 'failed'
+
+/** ノートの取得 API の応答。閲覧画面の画像メニュー（#293）が使う */
+export interface RecipeNoteView extends RecipeNoteDetail {
+  imageStatus: NoteImageStatus
+  /** 今月あと何枚 AI 画像を作れるか（登録時の生成と共有） */
+  imageMonthlyRemaining: number
+}
+
 /** ノートの編集内容（API の入力）。材料の食材 ID はサーバー側で解決するので持たない */
 export type RecipeNoteFields = Pick<
   UpdateRecipeNoteInput,

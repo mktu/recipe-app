@@ -3,23 +3,21 @@
 import { Clock, Pencil, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { RecipeIngredients } from '@/components/features/recipe-detail'
-import { recipeImageOrCover } from '@/lib/recipe/cover-image'
-import type { RecipeNoteDetail } from '@/types/recipe'
+import type { RecipeNoteView } from '@/types/recipe'
+import { NoteImage } from './note-image'
 import { NoteSteps } from './note-steps'
 
 interface NoteViewProps {
-  note: RecipeNoteDetail
+  note: RecipeNoteView
   onEdit: () => void
+  reloadNote: () => Promise<RecipeNoteView | null>
 }
 
-export function NoteView({ note, onEdit }: NoteViewProps) {
+export function NoteView({ note, onEdit, reloadNote }: NoteViewProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <div className="aspect-video w-full overflow-hidden rounded-xl bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={recipeImageOrCover(note.imageUrl, note.title)} alt="" className="h-full w-full object-cover" />
-        </div>
+        <NoteImage note={note} reloadNote={reloadNote} />
         <h1 className="text-xl font-bold">{note.title}</h1>
         <NoteMeta servings={note.servings} cookingTimeMinutes={note.cookingTimeMinutes} />
       </div>

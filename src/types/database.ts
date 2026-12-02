@@ -381,6 +381,10 @@ export type Database = {
         Args: { p_image_url: string; p_note_id: string }
         Returns: string
       }
+      count_monthly_note_image_generations: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       create_recipe_note: {
         Args: {
           p_cooking_time_minutes?: number
@@ -436,6 +440,14 @@ export type Database = {
           count: number
           normalized_name: string
         }[]
+      }
+      remove_note_generated_image: {
+        Args: { p_note_id: string; p_user_id: string }
+        Returns: string
+      }
+      request_note_image_regeneration: {
+        Args: { p_monthly_limit?: number; p_note_id: string; p_user_id: string }
+        Returns: string
       }
       search_recipes_by_embedding: {
         Args: {
