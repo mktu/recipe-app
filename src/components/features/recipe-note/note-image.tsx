@@ -12,7 +12,7 @@ interface NoteImageProps {
 
 /** ノートの画像と、AI 画像の作り直し・外すメニュー（#293） */
 export function NoteImage({ note, reloadNote }: NoteImageProps) {
-  const { regenerate, remove, isWaiting, isRemoving } = useNoteImage(note.id, reloadNote)
+  const { regenerate, remove, isBusy, isWaiting } = useNoteImage(note.id, reloadNote)
   const isGenerating = note.imageStatus === 'pending' || note.imageStatus === 'generating'
 
   return (
@@ -25,7 +25,7 @@ export function NoteImage({ note, reloadNote }: NoteImageProps) {
           <NoteImageMenu
             hasImage={note.imageUrl !== null}
             monthlyRemaining={note.imageMonthlyRemaining}
-            isBusy={isWaiting || isRemoving}
+            isBusy={isBusy}
             onRegenerate={regenerate}
             onRemove={remove}
           />

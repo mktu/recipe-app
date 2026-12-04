@@ -60,9 +60,11 @@ BEGIN
     RETURN 'limit';
   END IF;
 
+  -- pending（失敗して cron の拾い直しを待っている行を含む）の押し直しでは回数を戻さない。
+  -- 戻すと押すたびに試行 3 回分が増え、失敗し続けるノートで月の枠を使い切る
   UPDATE recipe_notes SET
     image_status = 'pending',
-    image_retry_count = 0,
+    image_retry_count = CASE WHEN v_status = 'pending' THEN image_retry_count ELSE 0 END,
     image_generation_started_at = NULL
   WHERE id = p_note_id;
 

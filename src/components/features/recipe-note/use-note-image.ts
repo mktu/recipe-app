@@ -8,7 +8,7 @@ import { NOTE_IMAGE_POLL_INTERVAL_MS, nextNoteImagePollStep, type NoteImagePollS
 
 const POLL_END_MESSAGES: Record<Exclude<NoteImagePollStep, 'continue'>, () => void> = {
   ready: () => toast.success('画像を作り直しました'),
-  failed: () => toast.error('画像を作れませんでした。今の画像のままです'),
+  failed: () => toast.error('画像を作れませんでした。表示はそのままです'),
   timeout: () => toast('時間がかかっています。あとで開き直すと変わっているかもしれません'),
   error: () => toast.error('画像の状態を確かめられませんでした。あとで開き直してください'),
 }
@@ -23,6 +23,7 @@ function useNoteImagePoll(reloadNote: () => Promise<RecipeNoteView | null>) {
   const [isWaiting, setIsWaiting] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pollIdRef = useRef(0)
+  const isUnmountedRef = useRef(false)
 
   const stopPolling = useCallback(() => {
     pollIdRef.current++
@@ -31,13 +32,18 @@ function useNoteImagePoll(reloadNote: () => Promise<RecipeNoteView | null>) {
     setIsWaiting(false)
   }, [])
 
-  // 画面を離れたら待つのをやめる（pollIdRef を進めると、取り直し中の分も次を予約しない）
-  useEffect(() => () => {
-    pollIdRef.current++
-    if (timerRef.current) clearTimeout(timerRef.current)
+  // 画面を離れたら待つのをやめる。取り直しの途中の分も、作り直しの POST の応答（画面を離れたあとにも返る）も、
+  // この印を見て次を予約しない
+  useEffect(() => {
+    isUnmountedRef.current = false
+    return () => {
+      isUnmountedRef.current = true
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
   }, [])
 
   const startPolling = useCallback(() => {
+    if (isUnmountedRef.current) return
     const pollId = ++pollIdRef.current
     const startedAt = Date.now()
     let consecutiveErrors = 0
@@ -45,7 +51,7 @@ function useNoteImagePoll(reloadNote: () => Promise<RecipeNoteView | null>) {
 
     const tick = async () => {
       const note = await reloadNote()
-      if (pollId !== pollIdRef.current) return
+      if (pollId !== pollIdRef.current || isUnmountedRef.current) return
       consecutiveErrors = note ? 0 : consecutiveErrors + 1
       const step = nextNoteImagePollStep({ status: note?.imageStatus ?? null, consecutiveErrors, elapsedMs: Date.now() - startedAt })
       if (step === 'continue') {
@@ -68,18 +74,21 @@ function useNoteImagePoll(reloadNote: () => Promise<RecipeNoteView | null>) {
 export function useNoteImage(noteId: string, reloadNote: () => Promise<RecipeNoteView | null>) {
   const authedFetch = useAuthedFetch()
   const [isRemoving, setIsRemoving] = useState(false)
+  const [isRequesting, setIsRequesting] = useState(false)
   const { isWaiting, startPolling, stopPolling } = useNoteImagePoll(reloadNote)
 
   const regenerate = useCallback(async () => {
+    setIsRequesting(true)
     try {
       const res = await authedFetch(`/api/notes/${noteId}/image`, { method: 'POST' })
-      if (!res.ok) {
-        toast.error(await errorMessage(res, '画像の作り直しを始められませんでした'))
-        return
-      }
-      startPolling()
+      if (res.ok) startPolling()
+      // 生成中（409）は失敗ではない。登録時の生成を待っているところを押すとここに来る
+      else if (res.status === 409) toast(await errorMessage(res, '画像を作成中です'))
+      else toast.error(await errorMessage(res, '画像の作り直しを始められませんでした'))
     } catch {
       toast.error('画像の作り直しを始められませんでした')
+    } finally {
+      setIsRequesting(false)
     }
   }, [noteId, authedFetch, startPolling])
 
@@ -98,5 +107,5 @@ export function useNoteImage(noteId: string, reloadNote: () => Promise<RecipeNot
     }
   }, [noteId, authedFetch, reloadNote, stopPolling])
 
-  return { regenerate, remove, isWaiting, isRemoving }
+  return { regenerate, remove, isBusy: isRequesting || isWaiting || isRemoving, isWaiting }
 }
