@@ -265,7 +265,7 @@ PostgreSQL ストアドプロシージャ（Supabase RPC）として定義され
 | `claim_note_image_generations(p_note_id, p_limit, p_monthly_limit, p_max_attempts)` | AI 画像を作るノートを確保（月の上限超過は `none` に戻す） | `generate-note-images` |
 | `complete_note_image_generation(p_note_id, p_image_url)` | AI 画像の URL を保存して `image_url` を組み立て直す。差し替え前の URL を返す | `generate-note-images` |
 | `count_monthly_note_image_generations(p_user_id)` | 今月（JST）の AI 画像の生成数 | ノート画面の残り枚数の表示 |
-| `request_note_image_regeneration(p_note_id, p_user_id, p_monthly_limit)` | AI 画像の作り直しを受け付けて `pending` にする（生成中・上限なら断る） | `POST /api/notes/[id]/image` |
+| `request_note_image_regeneration(p_note_id, p_user_id, p_monthly_limit)` | AI 画像の作り直しを受け付けて `pending` にする。試すのは 1 回だけ（失敗はすぐ `failed`）。生成中・上限なら断る | `POST /api/notes/[id]/image` |
 | `remove_note_generated_image(p_note_id, p_user_id)` | AI 画像を外して `none` に戻す。外した URL を返す | `DELETE /api/notes/[id]/image` |
 | `search_recipes_by_embedding(p_user_id, p_query_embedding, p_match_threshold, p_match_count)` | コサイン類似度によるベクトル検索 | セマンティック検索（pgvector `<=>` 演算子） |
 | `get_unmatched_ingredient_counts(limit_count)` | 未マッチ食材を頻度順で集計 | `auto-alias` バッチの優先処理対象選定 |

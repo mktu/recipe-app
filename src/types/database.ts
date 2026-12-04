@@ -446,7 +446,7 @@ export type Database = {
         Returns: string
       }
       request_note_image_regeneration: {
-        Args: { p_monthly_limit?: number; p_note_id: string; p_user_id: string }
+        Args: { p_max_attempts?: number; p_monthly_limit?: number; p_note_id: string; p_user_id: string }
         Returns: string
       }
       search_recipes_by_embedding: {

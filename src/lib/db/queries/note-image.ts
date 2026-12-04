@@ -2,7 +2,7 @@ import { createServerClient } from '@/lib/db/client'
 import { getUserIdByLineUserId } from '@/lib/db/queries/users'
 import { isNoteNotFoundError } from '@/lib/db/queries/recipe-notes'
 import { removeNoteImageFiles } from '@/lib/db/queries/note-image-files'
-import { NOTE_IMAGE_MONTHLY_LIMIT } from '@/lib/note-image/constants'
+import { NOTE_IMAGE_MAX_ATTEMPTS, NOTE_IMAGE_MONTHLY_LIMIT } from '@/lib/note-image/constants'
 import { noteImagePathFromUrl } from '@/lib/note-image/storage-url'
 
 /** requested: 受け付けた / busy: 生成中 / limit: 今月の上限 / not_found: ノートが無い・他人のノート */
@@ -18,6 +18,7 @@ export async function requestNoteImageRegeneration(lineUserId: string, noteId: s
     p_note_id: noteId,
     p_user_id: userId,
     p_monthly_limit: NOTE_IMAGE_MONTHLY_LIMIT,
+    p_max_attempts: NOTE_IMAGE_MAX_ATTEMPTS,
   })
   if (isNoteNotFoundError(error)) return 'not_found'
   if (error) throw error

@@ -2,8 +2,8 @@ import type { NoteImageStatus } from '@/types/recipe'
 
 export const NOTE_IMAGE_POLL_INTERVAL_MS = 3_000
 /**
- * 状態だけでは終わりを決めない。`after()` の失敗や cron が動いていない環境では pending のまま残り、
- * 失敗の作り直しも cron（5 分ごと）を待つため。打ち切っても裏の生成は cron が続ける
+ * 状態だけでは終わりを決めない。`after()` の失敗や cron が動いていない環境では pending のまま残るため。
+ * 打ち切っても裏の生成は cron が続ける
  */
 export const NOTE_IMAGE_POLL_TIMEOUT_MS = 60_000
 export const NOTE_IMAGE_POLL_MAX_ERRORS = 3

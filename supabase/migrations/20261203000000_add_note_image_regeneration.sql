@@ -33,7 +33,8 @@ COMMENT ON FUNCTION count_monthly_note_image_generations(UUID) IS '今月（JST�
 CREATE FUNCTION request_note_image_regeneration(
   p_note_id UUID,
   p_user_id UUID,
-  p_monthly_limit INTEGER DEFAULT 30
+  p_monthly_limit INTEGER DEFAULT 30,
+  p_max_attempts INTEGER DEFAULT 3
 )
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -60,11 +61,11 @@ BEGIN
     RETURN 'limit';
   END IF;
 
-  -- pending（失敗して cron の拾い直しを待っている行を含む）の押し直しでは回数を戻さない。
-  -- 戻すと押すたびに試行 3 回分が増え、失敗し続けるノートで月の枠を使い切る
+  -- 押したときは 1 回だけ試す（残りを 1 回にする）。押した人は結果を待っているので、失敗はすぐ failed にして伝え、
+  -- やり直すかは人が決める。cron の拾い直しを待つと失敗が数分伝わらず、1 回押しただけで月の枠を最大 3 使う
   UPDATE recipe_notes SET
     image_status = 'pending',
-    image_retry_count = CASE WHEN v_status = 'pending' THEN image_retry_count ELSE 0 END,
+    image_retry_count = p_max_attempts - 1,
     image_generation_started_at = NULL
   WHERE id = p_note_id;
 
@@ -72,10 +73,10 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER) TO service_role;
+REVOKE EXECUTE ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER, INTEGER) TO service_role;
 
-COMMENT ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER) IS 'AI 画像の作り直しを受け付けて pending にする。差し替えは生成が成功したときだけ（失敗したら前の画像のまま）';
+COMMENT ON FUNCTION request_note_image_regeneration(UUID, UUID, INTEGER, INTEGER) IS 'AI 画像の作り直しを受け付けて pending にする。試すのは 1 回だけ。差し替えは生成が成功したときだけ（失敗したら前の画像のまま）';
 
 -- ===========================================
 -- 3. 外す
