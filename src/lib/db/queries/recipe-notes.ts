@@ -1,10 +1,11 @@
 import { createServerClient } from '@/lib/db/client'
 import { getUserIdByLineUserId } from '@/lib/db/queries/users'
+import { fetchMonthlyNoteImageRemaining, toNoteImageStatus } from '@/lib/db/queries/note-image-state'
 import type { Json, Tables } from '@/types/database'
 import type {
   CreateRecipeNoteInput,
   IngredientRaw,
-  RecipeNoteDetail,
+  RecipeNoteView,
   UpdateRecipeNoteInput,
   UnmatchedIngredient,
 } from '@/types/recipe'
@@ -110,12 +111,12 @@ export async function createRecipeNote(
 
 type RecipeNoteRow = Pick<
   Tables<'recipe_notes'>,
-  'id' | 'recipe_id' | 'title' | 'ingredients' | 'steps' | 'servings'
+  'id' | 'recipe_id' | 'title' | 'ingredients' | 'steps' | 'servings' | 'image_status'
 > & {
   recipes: Pick<Tables<'recipes'>, 'image_url' | 'memo' | 'cooking_time_minutes'> | null
 }
 
-function toRecipeNoteDetail(row: RecipeNoteRow): RecipeNoteDetail {
+function toRecipeNoteView(row: RecipeNoteRow, imageMonthlyRemaining: number): RecipeNoteView {
   return {
     id: row.id,
     recipeId: row.recipe_id,
@@ -126,6 +127,8 @@ function toRecipeNoteDetail(row: RecipeNoteRow): RecipeNoteDetail {
     servings: row.servings,
     memo: row.recipes?.memo ?? null,
     cookingTimeMinutes: row.recipes?.cooking_time_minutes ?? null,
+    imageStatus: toNoteImageStatus(row.image_status),
+    imageMonthlyRemaining,
   }
 }
 
@@ -133,7 +136,7 @@ function toRecipeNoteDetail(row: RecipeNoteRow): RecipeNoteDetail {
 export async function fetchRecipeNoteById(
   lineUserId: string,
   noteId: string
-): Promise<{ data: RecipeNoteDetail | null; error: Error | null }> {
+): Promise<{ data: RecipeNoteView | null; error: Error | null }> {
   const client = createServerClient()
 
   try {
@@ -143,13 +146,13 @@ export async function fetchRecipeNoteById(
     // 不正な UUID もエラーで返るので、図鑑の詳細（fetchRecipeById）と同じく見つからない扱いにする
     const { data, error } = await client
       .from('recipe_notes')
-      .select('id, recipe_id, title, ingredients, steps, servings, recipes(image_url, memo, cooking_time_minutes)')
+      .select('id, recipe_id, title, ingredients, steps, servings, image_status, recipes(image_url, memo, cooking_time_minutes)')
       .eq('id', noteId)
       .eq('user_id', userId)
       .single()
 
     if (error || !data) return { data: null, error: null }
-    return { data: toRecipeNoteDetail(data), error: null }
+    return { data: toRecipeNoteView(data, await fetchMonthlyNoteImageRemaining(client, userId)), error: null }
   } catch (err) {
     return { data: null, error: err instanceof Error ? err : new Error('Unknown error') }
   }

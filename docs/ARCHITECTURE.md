@@ -254,6 +254,7 @@ graph TB
 | `/api/recipes/parse` | POST | IDトークン | URL解析（JSON-LD / __NEXT_DATA__ / OGP） |
 | `/api/notes` | POST | IDトークン | レシピノート作成（ノート行と図鑑のレシピ行を対で作る。食材 ID はサーバー側で材料名から解決し、この処理は LINE の Markdown 登録と共通の `saveRecipeNote`） |
 | `/api/notes/[id]` | GET/PUT | IDトークン | レシピノートの取得・更新（PUT は全項目置き換え。食材 ID はサーバー側で材料名から解決） |
+| `/api/notes/[id]/image` | POST/DELETE | IDトークン | マイレシピの AI 画像の作り直し・外す（#293）。作り直しは `pending` にして生成を頼むだけで、差し替えは生成が成功したとき |
 | `/api/track/recipe/[id]` | GET/POST | POSTのみIDトークン | 閲覧記録（GET: LINE用リダイレクト・認証不要、POST: LIFF用） |
 | `/api/webhook/line` | POST | LINE署名検証 | LINE Webhook（`validateSignature`） |
 

@@ -11,8 +11,8 @@ export const NOTE_IMAGE_BUCKET = 'generated-images'
 export const NOTE_IMAGE_MODEL = 'gemini-nano-banana-2.1'
 
 /**
- * 1 ノートあたりの試行回数の上限。
- * `claim_note_image_generations` の既定値と、cron の onlyIf（`scripts/setup-cron.ts`）と揃える
+ * 1 ノートあたりの試行回数の上限（登録時の生成。人が押した作り直しは 1 回だけ試す）。
+ * `claim_note_image_generations`・`request_note_image_regeneration` の既定値と、cron の onlyIf（`scripts/setup-cron.ts`）と揃える
  */
 export const NOTE_IMAGE_MAX_ATTEMPTS = 3
 
