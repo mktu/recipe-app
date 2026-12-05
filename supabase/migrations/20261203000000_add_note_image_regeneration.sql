@@ -62,7 +62,9 @@ BEGIN
   END IF;
 
   -- 押したときは 1 回だけ試す（残りを 1 回にする）。押した人は結果を待っているので、失敗はすぐ failed にして伝え、
-  -- やり直すかは人が決める。cron の拾い直しを待つと失敗が数分伝わらず、1 回押しただけで月の枠を最大 3 使う
+  -- やり直すかは人が決める。cron の拾い直しを待つと失敗が数分伝わらず、1 回押しただけで月の枠を最大 3 使う。
+  -- 試行回数を「上限 − 1」にして、生成側（claim の `< p_max_attempts`・releaseClaim の `>= NOTE_IMAGE_MAX_ATTEMPTS`）に
+  -- 最後の 1 回だと思わせている。p_max_attempts が生成側の上限とずれると、試す回数が変わる
   UPDATE recipe_notes SET
     image_status = 'pending',
     image_retry_count = p_max_attempts - 1,

@@ -18,6 +18,7 @@ export async function requestNoteImageRegeneration(lineUserId: string, noteId: s
     p_note_id: noteId,
     p_user_id: userId,
     p_monthly_limit: NOTE_IMAGE_MONTHLY_LIMIT,
+    // 試す回数ではなく生成側（claim）の上限。RPC はこれから 1 引いて残りを 1 回にするので、claim に渡す値と揃える
     p_max_attempts: NOTE_IMAGE_MAX_ATTEMPTS,
   })
   if (isNoteNotFoundError(error)) return 'not_found'
