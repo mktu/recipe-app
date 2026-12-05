@@ -117,6 +117,11 @@
 migration や手作業の SQL で列が NULL に戻っただけで、全件の生成（課金）が走るため。
 確保は `claim_note_image_generations`（SKIP LOCKED。登録直後の呼び出しと cron が重なっても片方だけが確保する）、
 月の上限もその中で `image_generations` を数えて見る。ノートの列で数えると作り直し（#293）で上書きされて少なく数える。
+月の区切り（JST の暦月）は `claim_note_image_generations` と `count_monthly_note_image_generations` の 2 か所に書いてある。変えるときは両方を揃える。
+
+**生成の完了（`complete_note_image_generation`）は `image_status = 'generating'` の行しか通さない。** 作り直しの受付（`pending`）や
+外す（`none`）で状態を変えると、走っている生成の完了は失敗し、上げたファイルは消される。生成中に外した画像が後から戻らないのはこのため。
+完了の条件を緩めると、この競合が壊れる。
 
 **Storage の `generated-images` バケットに `storage.objects` の SELECT ポリシーを付けない。** 公開バケットなので
 URL を知っていれば取れるが、一覧は取れない。利用規約 第5条の「URL を知る第三者は閲覧できる場合がある」はこの前提で書いている。
@@ -259,6 +264,9 @@ PostgreSQL ストアドプロシージャ（Supabase RPC）として定義され
 | `get_frequent_ingredients(p_user_id, p_limit)` | ユーザーがよく使う食材を頻度順で取得 | レシピ一覧の食材フィルター候補表示 |
 | `claim_note_image_generations(p_note_id, p_limit, p_monthly_limit, p_max_attempts)` | AI 画像を作るノートを確保（月の上限超過は `none` に戻す） | `generate-note-images` |
 | `complete_note_image_generation(p_note_id, p_image_url)` | AI 画像の URL を保存して `image_url` を組み立て直す。差し替え前の URL を返す | `generate-note-images` |
+| `count_monthly_note_image_generations(p_user_id)` | 今月（JST）の AI 画像の生成数 | ノート画面の残り枚数の表示 |
+| `request_note_image_regeneration(p_note_id, p_user_id, p_monthly_limit)` | AI 画像の作り直しを受け付けて `pending` にする。試すのは 1 回だけ（失敗はすぐ `failed`）。生成中・上限なら断る | `POST /api/notes/[id]/image` |
+| `remove_note_generated_image(p_note_id, p_user_id)` | AI 画像を外して `none` に戻す。外した URL を返す | `DELETE /api/notes/[id]/image` |
 | `search_recipes_by_embedding(p_user_id, p_query_embedding, p_match_threshold, p_match_count)` | コサイン類似度によるベクトル検索 | セマンティック検索（pgvector `<=>` 演算子） |
 | `get_unmatched_ingredient_counts(limit_count)` | 未マッチ食材を頻度順で集計 | `auto-alias` バッチの優先処理対象選定 |
 | `get_recipes_few_ingredients(p_user_id, p_limit)` | 材料が少ないレシピ取得 | LINE Bot のカテゴリ検索 |
