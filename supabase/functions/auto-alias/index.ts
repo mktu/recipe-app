@@ -12,6 +12,7 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
 
 // NOTE: alias-generator.ts はビルド時に自動生成されます
 // ソース: src/lib/batch/alias-generator.ts
@@ -20,7 +21,10 @@ import { generateAliases } from './alias-generator.ts'
 
 const MAX_ITEMS_PER_RUN = 100
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
+
   // 環境変数の取得
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')

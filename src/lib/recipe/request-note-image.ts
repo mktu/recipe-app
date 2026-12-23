@@ -15,7 +15,7 @@ export function requestNoteImageGeneration(noteId: string): void {
     try {
       const response = await fetch(`${supabaseUrl}/functions/v1/generate-note-images`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${supabaseKey}` },
+        headers: { 'Content-Type': 'application/json', apikey: supabaseKey },
         body: JSON.stringify({ noteId }),
       })
       if (!response.ok) {

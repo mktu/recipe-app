@@ -30,7 +30,7 @@ async function fetchViaEdgeFunction(params: ListRecipesRequest) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${supabaseKey}`,
+      apikey: supabaseKey,
     },
     body: JSON.stringify(params),
   })

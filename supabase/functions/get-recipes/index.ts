@@ -7,6 +7,7 @@
  */
 
 import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
 import {
   buildIngredientIndexFromRows,
   expandWithChildren,
@@ -224,6 +225,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
+
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
 
   const startTime = Date.now()
   const timings: Record<string, number> = {}
