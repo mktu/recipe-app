@@ -17,6 +17,7 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
 
 // NOTE: auto-generated-report.ts はビルド時に自動生成されます
 // ソース: src/lib/batch/auto-generated-report.ts
@@ -51,7 +52,10 @@ function errorResponse(message: string, status: number): Response {
   })
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const lineToken = Deno.env.get('LINE_CHANNEL_ACCESS_TOKEN')

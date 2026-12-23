@@ -15,6 +15,7 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
 
 const BATCH_SIZE = 100
 const EMBEDDING_MODEL = 'gemini-embedding-001'
@@ -86,7 +87,10 @@ async function incrementRetryCount(
   }
 }
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
+
   try {
     // 環境変数の取得
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
