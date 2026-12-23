@@ -74,7 +74,7 @@ npm run functions:serve
 ```bash
 # Edge Function を直接呼び出し
 curl -X POST http://localhost:54321/functions/v1/auto-alias \
-  -H "Authorization: Bearer <anon-key>"
+  -H "apikey: <secret-key>"   # supabase status の SECRET_KEY
 
 # または Node.js スクリプトでテスト（推奨）
 npx tsx scripts/auto-alias.ts --dry-run --limit=5
@@ -129,11 +129,21 @@ mkdir -p supabase/functions/<function-name>
 
 ```typescript
 // supabase/functions/<function-name>/index.ts
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
+
 Deno.serve(async (req) => {
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
+
   // 処理
   return new Response(JSON.stringify({ ok: true }))
 })
 ```
+
+> **`requireSecretKey` を外さない。** 関数の URL は公開情報から分かり、`verify_jwt` は
+> ブラウザに公開している publishable / anon キーも通すので、有効にしても代わりにならない。
+> 呼び出し側は secret key を `apikey` ヘッダーで送る。`Authorization: Bearer` だとローカルでは 401 になる
+> （ローカルの関数には `SUPABASE_SECRET_KEYS` が渡らない）。
 
 ### 3. 共有ロジックがある場合
 
@@ -271,4 +281,4 @@ npx tsx scripts/build-edge-functions.ts
 
 1. Supabase Dashboard → Edge Functions → Logs でエラーを確認
 2. 環境変数が設定されているか確認
-3. JWT 検証設定を確認（pg_cron からの呼び出しは OFF にする）
+3. 401 `Unauthorized` なら、呼び出し側のキーがその環境の有効な secret key か確認（cron は貼り付け時のキーのまま）

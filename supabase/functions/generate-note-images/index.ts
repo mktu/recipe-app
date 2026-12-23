@@ -17,6 +17,7 @@
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { requireSecretKey } from '../_shared/require-secret-key.ts'
 // npm: 版は Node のネイティブ codec を読みにいき、Edge Runtime では `unsupported arch/platform` で落ちる
 import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts'
 import { generateNoteImages } from './generate-note-images.ts'
@@ -64,6 +65,9 @@ function runInBackground(task: Promise<unknown>): void {
 }
 
 Deno.serve(async (req) => {
+  const unauthorized = requireSecretKey(req, (name) => Deno.env.get(name))
+  if (unauthorized) return unauthorized
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const geminiApiKey = Deno.env.get('GOOGLE_GENERATIVE_AI_API_KEY')
