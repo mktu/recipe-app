@@ -251,10 +251,10 @@ GitHub Issues のタスクに着手する場合は、プランニング（EnterP
 **「ドキュメント > 作業前に読む」表に従って該当 doc を読む**こと。
 最低でも `docs/ARCHITECTURE.md` は読んでアーキテクチャを把握する。
 
-単純なタスクは `/work-issue <番号>` で、方針の相談 → 実装 → Draft PR、main へのマージ後の片付け（Done・worktree 削除）まで進められる。
+単純なタスクは `/work-issue <番号>` で、方針の相談 → 実装 → Draft PR、main へのマージ後の片付け（躓きの振り返り・Done・worktree 削除）まで進められる。
 状態は GitHub Projects の Status 列で管理する（`.claude/skills/work-issue/SKILL.md`）。
 
 ### PR を出す前
 
 `/create-pr` が、doc の追従漏れと、判明した gotcha の書き戻しを確かめてから PR を作る。
-書き戻し先は「ドキュメント > 知見を書く場所」を参照。PR の後に分かった gotcha は、`/work-issue` の片付け（やり残しの判断）で拾う。
+書き戻し先は「ドキュメント > 知見を書く場所」を参照。PR の後に分かった gotcha は、`/work-issue` の片付け（躓きの振り返り）で拾う。

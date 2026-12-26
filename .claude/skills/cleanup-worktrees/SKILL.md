@@ -5,7 +5,7 @@ description: 用済みの worktree とローカルブランチを片付ける。
 
 # worktree を片付ける
 
-Issue のブランチ（末尾が Issue 番号）の worktree は、ふだんは `/work-issue` の片付け（4-4）で消える。
+Issue のブランチ（末尾が Issue 番号）の worktree は、ふだんは `/work-issue` の片付け（4-5）で消える。
 ここで扱うのは、それ以外で残ったもの: Issue 番号の無いブランチ、`/work-issue` を通さずにマージしたもの、前のセッションの消し忘れ。
 🧹 の帯（`issue-status`）は、PR がマージ済みか Issue が close 済みのブランチの worktree を出している。
 
