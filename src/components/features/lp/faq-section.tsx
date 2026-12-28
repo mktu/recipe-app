@@ -1,48 +1,49 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
+import { Phrases } from './phrases'
 
 const FAQ_ITEMS = [
   {
-    question: '無料で使えますか？',
-    answer: 'はい、RecipeHubは無料でお使いいただけます。',
+    question: 'どのサイトのレシピを保存できますか？',
+    answer:
+      'クックパッド、クラシル、DELISH KITCHEN などのレシピサイトです。ほかのサイトも、ページに材料の情報があれば読み取ります。',
   },
   {
-    question: 'どんなレシピサイトに対応していますか？',
+    question: '料理動画も保存できますか？',
     answer:
-      'クックパッド、クラシル、DELISH KITCHENなど、主要なレシピサイトに対応しています。その他のサイトも、レシピ情報が含まれていれば自動解析を試みます。',
+      'YouTube の動画は、タイトルと画像が保存され、料理名で探せます。食材での検索は今のところ未対応です。Instagram と TikTok には対応していません。',
   },
   {
-    question: 'LINEアカウントは必要ですか？',
-    answer:
-      'はい、RecipeHubはLINEアプリ内で動作します。LINEアカウントでログインすることで、あなた専用のレシピ図鑑が作成されます。',
+    question: '作り方も保存されますか？',
+    answer: 'サイトのレシピで保存されるのは材料までです。作り方は元のページで見てください。',
   },
   {
-    question: '保存したレシピは他の人に見られますか？',
-    answer:
-      'いいえ、保存したレシピはあなただけが閲覧できます。他のユーザーに公開されることはありません。',
+    question: 'ほかの人に見られますか？',
+    answer: '保存したレシピの一覧は、あなたにしか見えません。',
+  },
+  {
+    question: 'なぜ無料なのですか？',
+    answer: '個人が技術を身につけるために作っているアプリだからです。営利目的ではありません。',
+  },
+  {
+    question: '宣伝の通知は来ますか？',
+    answer: '宣伝やお知らせは送りません。あなたが送ったメッセージへの返信だけが届きます。',
   },
 ]
 
 export function FAQSection() {
   return (
-    <section className="bg-card px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl">
-        <h2 className="text-center text-2xl font-bold text-foreground sm:text-3xl">
-          よくある質問
+    <section id="faq" className="bg-[#fff3d1] px-5 py-14 md:py-24">
+      <div className="mx-auto max-w-[1080px]">
+        <h2 className="text-[clamp(28px,3.6vw,42px)] leading-[1.3] font-extrabold">
+          <Phrases parts={['始める前に', '気になること']} />
         </h2>
-
-        <Accordion type="single" collapsible className="mt-8">
-          {FAQ_ITEMS.map((item, index) => (
-            <AccordionItem key={index} value={`item-${index}`}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              <AccordionContent>{item.answer}</AccordionContent>
-            </AccordionItem>
+        <div className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+          {FAQ_ITEMS.map(({ question, answer }) => (
+            <div key={question}>
+              <h3 className="mb-2 text-lg leading-[1.3] font-extrabold">{question}</h3>
+              <p>{answer}</p>
+            </div>
           ))}
-        </Accordion>
+        </div>
       </div>
     </section>
   )
