@@ -28,7 +28,7 @@ const LINE_FRIEND_URL = process.env.NEXT_PUBLIC_LINE_FRIEND_URL || '#'
 export default function LandingPage() {
   return (
     <div
-      className={`${roundedFont.className} min-h-screen leading-[1.75] font-medium text-[#2b2013] [line-break:strict] [word-break:auto-phrase]`}
+      className={`${roundedFont.className} min-h-screen leading-[1.75] font-medium text-lp-brown [line-break:strict] [word-break:auto-phrase]`}
     >
       <main>
         <HeroSection lineFriendUrl={LINE_FRIEND_URL} />

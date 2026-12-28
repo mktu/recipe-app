@@ -36,7 +36,7 @@ export function LineRecipeRow({ title, minutes, ingredientCount, imageSrc, ingre
       <span
         className={cn(
           'rounded-full border border-[#d98a00] px-2.5 py-0.5 text-[13px] whitespace-nowrap text-[#9a5b00]',
-          ingredientsTapped && 'bg-[#a86200] font-bold text-white ring-4 ring-[#f9b418]/40'
+          ingredientsTapped && 'bg-[#a86200] font-bold text-white ring-4 ring-lp-yellow/40'
         )}
       >
         材料

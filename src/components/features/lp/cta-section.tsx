@@ -9,7 +9,7 @@ interface CTASectionProps {
 
 export function CTASection({ lineFriendUrl }: CTASectionProps) {
   return (
-    <section className="bg-[#f9b418] px-5 py-14 md:py-24">
+    <section className="bg-lp-yellow px-5 py-14 md:py-24">
       <div className="mx-auto grid max-w-[1080px] items-center gap-8 md:grid-cols-2 md:gap-14">
         <Image
           src="/lp/meat-sauce.webp"

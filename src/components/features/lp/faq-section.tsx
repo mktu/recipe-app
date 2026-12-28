@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
 
 export function FAQSection() {
   return (
-    <section id="faq" className="bg-[#fff3d1] px-5 py-14 md:py-24">
+    <section id="faq" className="bg-lp-cream px-5 py-14 md:py-24">
       <div className="mx-auto max-w-[1080px]">
         <h2 className="text-[clamp(28px,3.6vw,42px)] leading-[1.3] font-extrabold">
           <Phrases parts={['始める前に', '気になること']} />

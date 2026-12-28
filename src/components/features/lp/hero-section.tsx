@@ -10,7 +10,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ lineFriendUrl }: HeroSectionProps) {
   return (
-    <section className="bg-[#f9b418] px-5 pt-4 pb-12 md:pb-20">
+    <section className="bg-lp-yellow px-5 pt-4 pb-12 md:pb-20">
       <div className="mx-auto max-w-[1080px]">
         <div className="flex items-center justify-between gap-4 rounded-2xl bg-white py-1 pr-5 pl-2">
           <Image
