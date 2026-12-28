@@ -1,11 +1,8 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import {
-  MessageCircleIcon,
-  ChevronDownIcon,
-  CheckIcon,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BotMessage, BotRecipeList, ElapsedDays, LineChat, UserMessage } from './line-chat'
+import { LineFriendButton } from './line-friend-button'
+import { LineRecipeRow } from './line-recipe-row'
+import { Phrases } from './phrases'
 
 interface HeroSectionProps {
   lineFriendUrl: string
@@ -13,111 +10,52 @@ interface HeroSectionProps {
 
 export function HeroSection({ lineFriendUrl }: HeroSectionProps) {
   return (
-    <section className="relative overflow-hidden px-4 pt-12 pb-24 sm:px-6 lg:px-8">
-      <HeroDecorations />
-
-      <div className="relative mx-auto max-w-5xl">
-        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-          <HeroContent lineFriendUrl={lineFriendUrl} />
-          <PhoneMockup />
+    <section className="bg-lp-yellow px-5 pt-4 pb-12 md:pb-20">
+      <div className="mx-auto max-w-[1080px]">
+        <div className="flex items-center justify-between gap-4 rounded-2xl bg-white py-1 pr-5 pl-2">
+          <Image
+            src="/logo.png"
+            alt="RecipeHub"
+            width={300}
+            height={158}
+            className="h-[52px] w-[150px] object-cover"
+          />
+          <a href="#faq" className="text-sm font-bold underline">
+            よくある質問
+          </a>
         </div>
-      </div>
-
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 animate-bounce">
-        <ChevronDownIcon className="h-6 w-6 text-muted-foreground" />
+        <div className="grid items-center gap-8 pt-6 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-7">
+          <div>
+            <h1 className="text-[clamp(34px,5vw,56px)] leading-[1.3] font-extrabold">
+              <Phrases parts={['あのレシピ、', 'どこに保存', 'したっけ。']} />
+            </h1>
+            <p className="mt-3.5 mb-5 max-w-[26em] md:mt-5 md:mb-7 md:text-lg md:leading-[1.75]">
+              見つけたレシピの URL を LINE に送って保存。次からはレシピ名や食材を送るだけで、保存した中から候補が返ってきます。
+            </p>
+            <LineFriendButton href={lineFriendUrl} />
+            <p className="mt-3.5 text-sm">無料で使えます。広告は出ません。</p>
+          </div>
+          <HeroChat />
+        </div>
       </div>
     </section>
   )
 }
 
-function HeroDecorations() {
+function HeroChat() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg
-        className="absolute -top-4 right-4 h-24 w-24 text-red-400/20 sm:h-32 sm:w-32"
-        viewBox="0 0 100 100"
-        fill="currentColor"
-      >
-        <circle cx="50" cy="55" r="40" />
-        <path d="M50 15 Q45 5 40 15 Q35 5 30 15 L35 25 Q42 20 50 25 Q58 20 65 25 L70 15 Q65 5 60 15 Q55 5 50 15" />
-      </svg>
-      <svg
-        className="absolute top-1/3 -left-8 h-28 w-28 rotate-45 text-orange-400/20 sm:h-36 sm:w-36"
-        viewBox="0 0 100 100"
-        fill="currentColor"
-      >
-        <path d="M50 10 L70 80 Q50 95 30 80 Z" />
-        <path d="M45 5 Q40 -5 35 5 L42 15 Z" />
-        <path d="M55 5 Q60 -5 65 5 L58 15 Z" />
-      </svg>
-      <svg
-        className="absolute -bottom-8 right-1/4 h-24 w-24 text-amber-300/20 sm:h-32 sm:w-32"
-        viewBox="0 0 100 100"
-        fill="currentColor"
-      >
-        <ellipse cx="50" cy="60" rx="35" ry="30" />
-        <path d="M50 30 Q45 15 50 5 Q55 15 50 30" />
-      </svg>
-    </div>
-  )
-}
-
-function HeroContent({ lineFriendUrl }: { lineFriendUrl: string }) {
-  return (
-    <div className="text-center lg:text-left">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-        お気に入りレシピを
-        <br />
-        <span className="text-primary">食材で検索</span>
-      </h1>
-      <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground lg:mx-0">
-        SNSやWebで見つけたレシピをURLで保存。
-        <br />
-        自動でタグ付けして、冷蔵庫の中身から
-        <br className="hidden sm:inline" />
-        あなたのレシピを瞬時に検索。
-      </p>
-      <div className="mt-8">
-        <Button
-          asChild
-          size="lg"
-          className="gap-2 bg-[#06C755] text-base text-white hover:bg-[#05b04c]"
-        >
-          <Link href={lineFriendUrl}>
-            <MessageCircleIcon className="h-5 w-5" />
-            LINEで始める
-          </Link>
-        </Button>
-      </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground lg:justify-start">
-        <span className="flex items-center gap-1">
-          <CheckIcon className="h-4 w-4 text-accent" />
-          完全無料
-        </span>
-        <span className="flex items-center gap-1">
-          <CheckIcon className="h-4 w-4 text-accent" />
-          登録かんたん
-        </span>
-        <span className="flex items-center gap-1">
-          <CheckIcon className="h-4 w-4 text-accent" />
-          広告なし
-        </span>
-      </div>
-    </div>
-  )
-}
-
-function PhoneMockup() {
-  return (
-    <div className="flex justify-center lg:justify-end">
-      <Image
-        src="/hero-mockup.png"
-        alt="RecipeHubアプリのスクリーンショット"
-        width={280}
-        height={560}
-        className="h-auto w-[200px] sm:w-[280px]"
-        priority
-      />
-    </div>
+    <LineChat
+      label="LINE のやりとりの例。レシピの URL を送ると保存され、10日後に「合いびき肉 玉ねぎ」と送ると、保存したレシピが 2 件返ってくる"
+      className="px-4 pt-[22px] pb-6"
+    >
+      <UserMessage>https://example.com/recipes/meat-sauce</UserMessage>
+      <BotMessage>{'✅ レシピを保存しました！\n\n📖 ミートソースパスタ'}</BotMessage>
+      <ElapsedDays>10日後</ElapsedDays>
+      <UserMessage>合いびき肉 玉ねぎ</UserMessage>
+      <BotRecipeList count={2}>
+        <LineRecipeRow title="ミートソースパスタ" minutes={30} ingredientCount={8} imageSrc="/lp/meat-sauce.webp" />
+        <LineRecipeRow title="キーマカレー" minutes={25} ingredientCount={9} imageSrc="/lp/keema-curry.webp" />
+      </BotRecipeList>
+    </LineChat>
   )
 }

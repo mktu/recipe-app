@@ -1,21 +1,23 @@
 import type { Metadata } from 'next'
-import {
-  HeroSection,
-  FeaturesSection,
-  ScreenshotSection,
-  FAQSection,
-  CTASection,
-  LPFooter,
-} from '@/components/features/lp'
+import { M_PLUS_Rounded_1c } from 'next/font/google'
+import { CTASection, FAQSection, HeroSection, LPFooter, ProblemSection, ScenesSection } from '@/components/features/lp'
+
+const roundedFont = M_PLUS_Rounded_1c({
+  weight: ['500', '700', '800'],
+  // 先読みすると、分割された日本語フォント 240 ファイル（約3MB）をすべて取りに行く
+  preload: false,
+})
+
+const TITLE = 'RecipeHub - 保存したレシピを LINE で探せる'
+const DESCRIPTION =
+  '見つけたレシピの URL を LINE に送って保存。次からはレシピ名や食材を送るだけで、保存した中から候補が返ってきます。'
 
 export const metadata: Metadata = {
-  title: 'RecipeHub - お気に入りレシピを食材で検索',
-  description:
-    'SNSやWebで見つけたレシピをURLで保存。食材を自動でタグ付けして、冷蔵庫の中身から検索できる自分専用のレシピ図鑑。',
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: 'RecipeHub - お気に入りレシピを食材で検索',
-    description:
-      'SNSやWebで見つけたレシピをURLで保存。食材を自動でタグ付けして、冷蔵庫の中身から検索できる自分専用のレシピ図鑑。',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     images: ['/og-image.jpg'],
   },
@@ -25,12 +27,16 @@ const LINE_FRIEND_URL = process.env.NEXT_PUBLIC_LINE_FRIEND_URL || '#'
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <HeroSection lineFriendUrl={LINE_FRIEND_URL} />
-      <FeaturesSection />
-      <ScreenshotSection />
-      <FAQSection />
-      <CTASection lineFriendUrl={LINE_FRIEND_URL} />
+    <div
+      className={`${roundedFont.className} min-h-screen leading-[1.75] font-medium text-lp-brown [line-break:strict] [word-break:auto-phrase] [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-lp-brown`}
+    >
+      <main>
+        <HeroSection lineFriendUrl={LINE_FRIEND_URL} />
+        <ProblemSection />
+        <ScenesSection />
+        <FAQSection />
+        <CTASection lineFriendUrl={LINE_FRIEND_URL} />
+      </main>
       <LPFooter />
     </div>
   )

@@ -1,6 +1,7 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import { MessageCircleIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { LineFriendButton } from './line-friend-button'
+import { Phrases } from './phrases'
 
 interface CTASectionProps {
   lineFriendUrl: string
@@ -8,32 +9,29 @@ interface CTASectionProps {
 
 export function CTASection({ lineFriendUrl }: CTASectionProps) {
   return (
-    <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
-          今すぐ始めよう
-        </h2>
-        <p className="mt-4 text-muted-foreground">
-          お気に入りレシピを集めて、献立選びをもっとラクに
-        </p>
-        <div className="mt-8">
-          <Button
-            asChild
-            size="lg"
-            className="gap-2 bg-[#06C755] text-base text-white hover:bg-[#05b04c]"
-          >
-            <Link href={lineFriendUrl}>
-              <MessageCircleIcon className="h-5 w-5" />
-              LINEで友だち追加
-            </Link>
-          </Button>
-          <p className="mt-4 text-xs text-muted-foreground">
-            友だち追加により
-            <Link href="/terms" className="underline hover:text-foreground">
+    <section className="bg-lp-yellow px-5 py-14 md:py-24">
+      <div className="mx-auto grid max-w-[1080px] items-center gap-8 md:grid-cols-2 md:gap-14">
+        <Image
+          src="/lp/meat-sauce.webp"
+          alt="ミートソースパスタ"
+          width={654}
+          height={356}
+          sizes="(min-width: 768px) 512px, 100vw"
+          className="w-full rounded-3xl md:order-2"
+        />
+        <div>
+          <h2 className="text-[clamp(28px,3.6vw,42px)] leading-[1.3] font-extrabold">
+            <Phrases parts={['まずは今日見つけた', 'レシピをひとつ。']} />
+          </h2>
+          <p className="mt-4">友だちに追加して、レシピの URL を送れば始められます。</p>
+          <LineFriendButton href={lineFriendUrl} className="mt-6" />
+          <p className="mt-3.5 text-sm">
+            友だち追加により、
+            <Link href="/terms" className="underline">
               利用規約
             </Link>
-            ・
-            <Link href="/privacy" className="underline hover:text-foreground">
+            と
+            <Link href="/privacy" className="underline">
               プライバシーポリシー
             </Link>
             に同意したものとみなします。
@@ -46,26 +44,14 @@ export function CTASection({ lineFriendUrl }: CTASectionProps) {
 
 export function LPFooter() {
   return (
-    <footer className="border-t bg-card px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl text-center">
-        <div className="flex justify-center gap-4 text-sm">
-          <Link
-            href="/terms"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            利用規約
-          </Link>
-          <Link
-            href="/privacy"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            プライバシーポリシー
-          </Link>
-        </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} RecipeHub
-        </p>
-      </div>
+    <footer className="flex flex-wrap justify-center gap-x-6 gap-y-2 bg-white px-5 py-7 text-sm">
+      <Link href="/terms" className="hover:underline">
+        利用規約
+      </Link>
+      <Link href="/privacy" className="hover:underline">
+        プライバシーポリシー
+      </Link>
+      <span>&copy; {new Date().getFullYear()} RecipeHub</span>
     </footer>
   )
 }
