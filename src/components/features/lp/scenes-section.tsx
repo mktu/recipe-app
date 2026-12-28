@@ -65,16 +65,16 @@ function SearchByIngredientScene() {
     <Scene
       title={['家にあるもので', '決めたいとき']}
       chat={
-        <LineChat label="LINE のやりとりの例。「ゆず 大根」と送ると、両方を使うレシピが 2 件返ってくる">
-          <UserMessage>ゆず 大根</UserMessage>
+        <LineChat label="LINE のやりとりの例。「鶏肉 大根」と送ると、両方を使うレシピが 2 件返ってくる">
+          <UserMessage>鶏肉 大根</UserMessage>
           <BotRecipeList count={2}>
-            <LineRecipeRow title="大根のゆず漬け" minutes={10} ingredientCount={5} />
-            <LineRecipeRow title="鶏と大根のゆず煮" minutes={35} ingredientCount={7} />
+            <LineRecipeRow title="鶏と大根の煮物" minutes={35} ingredientCount={7} />
+            <LineRecipeRow title="大根の鶏そぼろ煮" minutes={20} ingredientCount={6} />
           </BotRecipeList>
         </LineChat>
       }
     >
-      <p>使いたい食材を並べて送ってください。「ゆず 大根」と送れば、保存した中から両方を使うレシピが返ってきます。</p>
+      <p>使いたい食材を並べて送ってください。「鶏肉 大根」と送れば、保存した中から両方を使うレシピが返ってきます。</p>
     </Scene>
   )
 }
