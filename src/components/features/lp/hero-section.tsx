@@ -12,7 +12,7 @@ export function HeroSection({ lineFriendUrl }: HeroSectionProps) {
   return (
     <section className="bg-lp-yellow px-5 pt-4 pb-12 md:pb-20">
       <div className="mx-auto max-w-[1080px]">
-        <div className="flex items-center justify-between gap-4 rounded-2xl bg-white py-1 pr-5 pl-2">
+        <div className="w-fit rounded-2xl bg-white px-2 py-1">
           <Image
             src="/logo.png"
             alt="RecipeHub"
@@ -20,9 +20,6 @@ export function HeroSection({ lineFriendUrl }: HeroSectionProps) {
             height={158}
             className="h-[52px] w-[150px] object-cover"
           />
-          <a href="#faq" className="text-sm font-bold underline">
-            よくある質問
-          </a>
         </div>
         <div className="grid items-center gap-8 pt-6 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-7">
           <div>

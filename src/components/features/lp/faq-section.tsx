@@ -31,14 +31,14 @@ const FAQ_ITEMS = [
 
 export function FAQSection() {
   return (
-    <section id="faq" className="bg-white px-5 py-14 md:py-24">
+    <section className="bg-white px-5 py-14 md:py-24">
       <div className="mx-auto max-w-[1080px]">
         <h2 className="text-[clamp(28px,3.6vw,42px)] leading-[1.3] font-extrabold">
           <Phrases parts={['始める前に', '気になること']} />
         </h2>
-        <div className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
           {FAQ_ITEMS.map(({ question, answer }) => (
-            <div key={question}>
+            <div key={question} className="rounded-2xl bg-lp-cream p-5 md:p-6">
               <h3 className="mb-2 text-lg leading-[1.3] font-extrabold">{question}</h3>
               <p>{answer}</p>
             </div>
