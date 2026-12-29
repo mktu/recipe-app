@@ -1,5 +1,6 @@
 export { HeroSection } from './hero-section'
 export { ProblemSection } from './problem-section'
 export { ScenesSection } from './scenes-section'
+export { NoteSection } from './note-section'
 export { FAQSection } from './faq-section'
 export { CTASection, LPFooter } from './cta-section'
