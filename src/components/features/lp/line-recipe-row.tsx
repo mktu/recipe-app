@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import { coverColor } from '@/lib/recipe/cover-image'
-import { cn } from '@/lib/utils'
 
 interface LineRecipeRowProps {
   title: string
@@ -8,7 +7,7 @@ interface LineRecipeRowProps {
   ingredientCount: number
   /** 省くと、画像の無いレシピと同じ「料理名の表紙」になる */
   imageSrc?: string
-  /** 「材料」ボタンを押したところを見せる */
+  /** 「材料」ボタンを丸で囲んで、押す場所を示す */
   ingredientsTapped?: boolean
 }
 
@@ -33,14 +32,32 @@ export function LineRecipeRow({ title, minutes, ingredientCount, imageSrc, ingre
           <span>🍴 {ingredientCount}品</span>
         </p>
       </div>
-      <span
-        className={cn(
-          'rounded-full border border-[#d98a00] px-2.5 py-0.5 text-[13px] whitespace-nowrap text-[#9a5b00]',
-          ingredientsTapped && 'bg-[#a86200] font-bold text-white ring-4 ring-lp-yellow/40'
-        )}
-      >
-        材料
-      </span>
+      <div className="relative">
+        <span className="block rounded-full border border-[#d98a00] px-2.5 py-0.5 text-[13px] whitespace-nowrap text-[#9a5b00]">
+          材料
+        </span>
+        {ingredientsTapped && <TapMark />}
+      </div>
     </div>
+  )
+}
+
+function TapMark() {
+  return (
+    <>
+      <svg
+        viewBox="0 0 72 44"
+        fill="none"
+        stroke="#d92d20"
+        strokeWidth="3"
+        strokeLinecap="round"
+        className="absolute top-1/2 left-1/2 w-[72px] -translate-x-1/2 -translate-y-1/2"
+      >
+        <path d="M48 4C28 0 4 7 3 22s22 20 38 19 28-9 28-20S52 3 32 5" />
+      </svg>
+      <span className="absolute top-full left-1/2 mt-2 -translate-x-1/2 text-[11px] leading-none font-bold whitespace-nowrap text-[#d92d20]">
+        タップ
+      </span>
+    </>
   )
 }

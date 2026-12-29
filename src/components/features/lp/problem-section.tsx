@@ -30,7 +30,9 @@ export function ProblemSection() {
             </li>
           ))}
         </ul>
-        <p className="text-xl font-bold">RecipeHub なら、どれも LINE のトークひとつで探せます。</p>
+        <p className="mt-14 text-[clamp(24px,3.2vw,38px)] leading-[1.4] font-extrabold text-lp-yellow md:mt-16">
+          <Phrases parts={['RecipeHub なら、', 'どれも LINE の', 'トークひとつで', '探せます。']} />
+        </p>
       </div>
     </section>
   )
