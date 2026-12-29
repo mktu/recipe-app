@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { M_PLUS_Rounded_1c } from 'next/font/google'
-import { CTASection, FAQSection, HeroSection, LPFooter, ProblemSection, ScenesSection } from '@/components/features/lp'
+import { CTASection, FAQSection, HeroSection, LPFooter, NoteSection, ProblemSection, ScenesSection } from '@/components/features/lp'
 
 const roundedFont = M_PLUS_Rounded_1c({
   weight: ['500', '700', '800'],
@@ -34,6 +34,7 @@ export default function LandingPage() {
         <HeroSection lineFriendUrl={LINE_FRIEND_URL} />
         <ProblemSection />
         <ScenesSection />
+        <NoteSection />
         <FAQSection />
         <CTASection lineFriendUrl={LINE_FRIEND_URL} />
       </main>
