@@ -103,7 +103,7 @@ export function buildHelpMessages(): Message[] {
 /** 友だち追加時のあいさつ。追加方法の案内を最後に置き、クイックリプライを出す */
 export function buildWelcomeMessages(appUrl: string): Message[] {
   return [
-    { type: 'text', text: 'RecipeHub へようこそ！🍳\n\nレシピをこのトークに送って、自分だけのレシピ帳を作れます。' },
+    { type: 'text', text: 'RecipeHub へようこそ！🍳\n\nレシピをこのトークに送って保存しておくと、料理名や食材を送って探せます。' },
     {
       type: 'text',
       text: `ご利用にあたっては、以下の利用規約・プライバシーポリシーをご確認ください。本サービスのご利用をもって、これらに同意いただいたものとみなします。\n\n📄 利用規約\n${appUrl}/terms\n\n🔒 プライバシーポリシー\n${appUrl}/privacy`,

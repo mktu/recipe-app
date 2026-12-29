@@ -37,6 +37,10 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* 公開ページ（LP）の配色。アプリの画面には使わない。黄色はロゴ・primary より明るくしてある */
+  --color-lp-yellow: #f9b418;
+  --color-lp-brown: #2b2013;
+  --color-lp-cream: #fff3d1;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
