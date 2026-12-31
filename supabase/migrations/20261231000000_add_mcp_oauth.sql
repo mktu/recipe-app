@@ -84,3 +84,5 @@ CREATE POLICY "Service role full access to mcp_access_tokens"
 
 -- 鍵を持つテーブルなので、RLS に加えてテーブル権限も外す（Supabase は既定で anon / authenticated に全権限を付ける）
 REVOKE ALL ON mcp_oauth_clients, mcp_oauth_requests, mcp_connections, mcp_access_tokens FROM PUBLIC, anon, authenticated;
+-- 既定の権限付与には頼らない（Supabase は新しいテーブルへの自動付与をやめる方向で、無いと 42501 になる）
+GRANT SELECT, INSERT, UPDATE, DELETE ON mcp_oauth_clients, mcp_oauth_requests, mcp_connections, mcp_access_tokens TO service_role;

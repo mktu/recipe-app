@@ -1,7 +1,9 @@
 import type { ConnectError } from '@/lib/mcp/oauth/authorization'
 
 const MESSAGES: Record<ConnectError, string> = {
-  expired: '時間が経ったか、手続きが途中で切れました。AI の画面から、もう一度つなぎ直してください。',
+  expired: 
+    '時間が経ったか、途中で別のブラウザに切り替わりました。AI の画面から、もう一度つなぎ直してください。' +
+    '何度も続くときは、パソコンのブラウザからお試しください。',
   not_allowed: 'この LINE アカウントでは、まだ AI との連携を使えません。',
   no_account: 'RecipeHub のアカウントが見つかりません。LINE で RecipeHub を友だちに追加してから、つなぎ直してください。',
   login_failed: 'LINE ログインに失敗しました。AI の画面から、もう一度つなぎ直してください。',

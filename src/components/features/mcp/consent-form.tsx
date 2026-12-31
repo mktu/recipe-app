@@ -1,7 +1,17 @@
+'use client'
+
+import { useRef, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 
-/** JavaScript を使わない素のフォーム。送り先は最後に AI 側の画面へリダイレクトする */
+/** fetch ではなくフォームで送るのは、送り先が最後に AI 側の画面へリダイレクトするため */
 export function ConsentForm({ clientName }: { clientName: string }) {
+  const sent = useRef(false)
+  // 2 回目の送信は「処理済み」のエラー画面になり、AI 側に戻る 1 回目の遷移を打ち消す
+  const sendOnce = (event: FormEvent) => {
+    if (sent.current) event.preventDefault()
+    sent.current = true
+  }
+
   return (
     <>
       <div className="space-y-3">
@@ -13,7 +23,7 @@ export function ConsentForm({ clientName }: { clientName: string }) {
           保存済みのレシピを見たり、書き換えたり、消したりはできません。
         </p>
       </div>
-      <form method="post" action="/api/mcp/oauth/consent" className="flex flex-col gap-3">
+      <form method="post" action="/api/mcp/oauth/consent" onSubmit={sendOnce} className="flex flex-col gap-3">
         <Button type="submit" name="decision" value="approve" size="lg">
           許可する
         </Button>

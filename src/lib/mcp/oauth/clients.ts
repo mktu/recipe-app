@@ -4,7 +4,8 @@ import { hashSecret, randomSecret, safeEqual } from './secrets'
 import { isAllowedRedirectUri } from './redirect-uris'
 
 const registration = z.object({
-  redirect_uris: z.array(z.string().max(2000).refine(isAllowedRedirectUri)).min(1).max(10),
+  // 登録は誰でもでき、行は自動では消えないので、1 件を小さく抑える
+  redirect_uris: z.array(z.string().max(300).refine(isAllowedRedirectUri)).min(1).max(10),
   // 省かれたときの既定は RFC 7591 のとおり
   token_endpoint_auth_method: z
     .enum(['none', 'client_secret_basic', 'client_secret_post'])
