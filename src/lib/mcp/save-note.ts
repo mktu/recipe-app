@@ -10,12 +10,13 @@ export const SAVE_NOTE_DESCRIPTION =
 
 /** 項目の説明は AI がそのまま読む。書き方のルールは LINE 用のプロンプト（note-markdown/prompt.ts）と揃える */
 export const saveNoteInput = z.object({
-  title: z.string().min(1).describe('料理名'),
+  title: z.string().trim().min(1).describe('料理名'),
   ingredients: z
     .array(
       z.object({
         name: z
           .string()
+          .trim()
           .min(1)
           .describe('食材名だけ。補足や下ごしらえは付けない（「酢（リンゴ酢がおすすめ）」ではなく「酢」）'),
         amount: z.string().describe('分量。例: 「300g」「大さじ1」「少々」。決まっていなければ空文字'),
@@ -23,7 +24,7 @@ export const saveNoteInput = z.object({
     )
     .min(1)
     .describe('材料。調味料やたれの材料も省かず、1 つずつ分けて入れる'),
-  steps: z.array(z.string().min(1)).min(1).describe('手順。1 要素に 1 工程。先頭に番号を付けない'),
+  steps: z.array(z.string().trim().min(1)).min(1).describe('手順。1 要素に 1 工程。先頭に番号を付けない'),
   servings: z.string().optional().describe('何人分か。例: 「2人分」'),
   cookingTimeMinutes: z.number().int().positive().optional().describe('調理時間（分）。例: 20'),
   memo: z.string().optional().describe('コツ、保存方法、代用できる食材など。無ければ省く'),

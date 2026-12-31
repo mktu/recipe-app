@@ -39,6 +39,8 @@ describe('saveNoteInput', () => {
   it.each([
     ['材料が無い', { ...input, ingredients: [] }],
     ['手順が無い', { ...input, steps: [] }],
+    ['材料名が空白だけの', { ...input, ingredients: [{ name: ' ', amount: '' }] }],
+    ['手順が空白だけの', { ...input, steps: ['　'] }],
     ['調理時間が文字', { ...input, cookingTimeMinutes: '20分' }],
   ])('%s ものは受け付けない', (_, value) => {
     expect(saveNoteInput.safeParse(value).success).toBe(false)
