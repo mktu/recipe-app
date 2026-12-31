@@ -157,14 +157,14 @@ npx ngrok http 3940    # 別ターミナル。<ngrok の URL><控えたパス> �
 
 ウェブログインで得た userId が、`users.line_user_id` にあるかを見る（#309）。
 
-1. LINE Developers の LINE Login チャネルで「ウェブアプリ」を有効にし、コールバック URL に
+1. LINE Developers の LINE Login チャネル（staging なら開発用）で「ウェブアプリ」を有効にし、コールバック URL に
    `http://localhost:3939/callback` を足す
 2. `.env.<環境>` に `LINE_LOGIN_CHANNEL_ID` と `LINE_LOGIN_CHANNEL_SECRET` を足す
    （`LINE_CHANNEL_SECRET` は Messaging API のもので、別物）
 3. 実行して、表示された URL をブラウザで開く
 
 ```bash
-npm run check:line-login -- --env=production
+npm run check:line-login -- --env=staging
 ```
 
 終わったら、足したコールバック URL と `LINE_LOGIN_CHANNEL_SECRET` を消す。
