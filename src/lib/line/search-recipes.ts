@@ -66,29 +66,10 @@ async function findByVectorSearch(
 }
 
 /**
- * 食材条件（グループ内OR / グループ間AND）+ テキスト条件（AND）で絞り込む
+ * Bot 検索: 食材条件（グループ内OR / グループ間AND）+ テキスト条件（AND）で絞り込む
  *
  * レシピを新しい順に全件取得し、Web の get-recipes と同じ照合ロジックで絞り込む。
  */
-export async function findRecipes(
-  client: ReturnType<typeof createServerClient>,
-  userId: string,
-  query: ParsedSearchQuery,
-  limit: number
-): Promise<BotSearchableRecipe[]> {
-  const recipes = await fetchSearchableRecipes(client, userId)
-  if (recipes.length === 0) return []
-
-  const matched = filterRecipesByQuery(recipes, query)
-
-  if (query.textTerms.length > 0 && matched.length < MIN_TEXT_RESULTS) {
-    const extra = await findByVectorSearch(client, userId, query, recipes, matched, limit)
-    return [...matched, ...extra].slice(0, limit)
-  }
-
-  return matched.slice(0, limit)
-}
-
 export async function searchRecipesForBot(
   lineUserId: string,
   query: ParsedSearchQuery,
@@ -98,5 +79,15 @@ export async function searchRecipesForBot(
   const userId = await findUserId(supabase, lineUserId)
   if (!userId) return []
 
-  return (await findRecipes(supabase, userId, query, limit)).map(toResult)
+  const recipes = await fetchSearchableRecipes(supabase, userId)
+  if (recipes.length === 0) return []
+
+  const matched = filterRecipesByQuery(recipes, query)
+
+  if (query.textTerms.length > 0 && matched.length < MIN_TEXT_RESULTS) {
+    const extra = await findByVectorSearch(supabase, userId, query, recipes, matched, limit)
+    return [...matched, ...extra].slice(0, limit).map(toResult)
+  }
+
+  return matched.slice(0, limit).map(toResult)
 }
