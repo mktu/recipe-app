@@ -24,6 +24,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "prepare": "husky",
+    "mcp:local": "tsx scripts/mcp-server.ts",
+    "check:line-login": "tsx scripts/check-line-login.ts",
     "try:note-prompt": "tsx scripts/try-note-prompt.ts"
   },
   "lint-staged": {
@@ -61,6 +63,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.12.4",
