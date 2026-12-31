@@ -29,6 +29,21 @@ describe('saveNoteForAi', () => {
     expect(saved).toEqual({ noteId: 'n1', title: '鶏むね肉のレモン蒸し', ingredientCount: 1, stepCount: 2 })
   })
 
+  it('材料のまとまりは、LINE からの登録と同じく分量の側に残す', async () => {
+    vi.mocked(saveRecipeNote).mockResolvedValue({ data: { noteId: 'n1', recipeId: 'r1' }, error: null })
+    await saveNoteForAi('U1', {
+      ...input,
+      ingredients: [
+        { name: '醤油', amount: '小さじ1' },
+        { name: '醤油', amount: '大さじ1', group: 'たれ' },
+      ],
+    })
+    expect(vi.mocked(saveRecipeNote).mock.calls[0][1].ingredients).toEqual([
+      { name: '醤油', amount: '小さじ1' },
+      { name: '醤油', amount: '大さじ1（たれ）' },
+    ])
+  })
+
   it('保存に失敗したら、成功と伝わらないようエラーにする', async () => {
     vi.mocked(saveRecipeNote).mockResolvedValue({ data: null, error: { message: 'DB error' } })
     await expect(saveNoteForAi('U1', input)).rejects.toThrow('DB error')

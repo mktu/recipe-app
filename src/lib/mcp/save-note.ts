@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { parseNoteFields } from '@/lib/recipe/note-fields'
+import { withGroup } from '@/lib/recipe/note-markdown/ingredient-line'
 import { saveRecipeNote } from '@/lib/recipe/save-recipe-note'
 
 export const SAVE_NOTE_DESCRIPTION =
   'レシピを 1 件、ユーザーのレシピ図鑑（RecipeHub）の「マイレシピ」に新しく登録する。' +
   'ユーザーが「登録して」「保存して」「図鑑に入れて」などと頼んだときだけ使う。' +
   '会話で決めた内容（材料の変更、分量の調整など）をすべて反映した完成形を渡す。' +
+  '出典や引用の印（[cite: 1] など）は付けない。' +
   '同じレシピを二重に登録しないよう、成功したら呼び直さない。'
 
 /** 項目の説明は AI がそのまま読む。書き方のルールは LINE 用のプロンプト（note-markdown/prompt.ts）と揃える */
@@ -20,6 +22,11 @@ export const saveNoteInput = z.object({
           .min(1)
           .describe('食材名だけ。補足や下ごしらえは付けない（「酢（リンゴ酢がおすすめ）」ではなく「酢」）'),
         amount: z.string().describe('分量。例: 「300g」「大さじ1」「少々」。決まっていなければ空文字'),
+        group: z
+          .string()
+          .trim()
+          .optional()
+          .describe('合わせ調味料などのまとまりの名前。例: 「たれ」「衣」。まとまりに入らない材料では省く'),
       })
     )
     .min(1)
@@ -39,8 +46,10 @@ export interface SavedNote {
   stepCount: number
 }
 
+/** `lineUserId` の users 行があることを前提にする。作るのは呼び出し元の責務（LINE の Webhook の `ensureUser` と同じ） */
 export async function saveNoteForAi(lineUserId: string, input: SaveNoteInput): Promise<SavedNote> {
-  const parsed = parseNoteFields(input)
+  const ingredients = input.ingredients.map(({ name, amount, group }) => withGroup({ name, amount }, group || null))
+  const parsed = parseNoteFields({ ...input, ingredients })
   if (!parsed.data) throw new Error(parsed.error)
 
   const { data, error } = await saveRecipeNote(lineUserId, parsed.data)
