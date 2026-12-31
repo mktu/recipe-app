@@ -127,6 +127,14 @@ migration や手作業の SQL で列が NULL に戻っただけで、全件の�
 URL を知っていれば取れるが、一覧は取れない。利用規約 第5条の「URL を知る第三者は閲覧できる場合がある」はこの前提で書いている。
 ファイルは DB の CASCADE では消えないので、レシピ削除（`deleteRecipe`）と退会（`delete-user`）で消している。
 
+### `mcp_oauth_clients` / `mcp_oauth_requests` / `mcp_connections` / `mcp_access_tokens` テーブル（AI との連携。#322）
+
+列の意味は `20261231000000_add_mcp_oauth.sql` のコメントを参照。鍵の類はハッシュしか無いので、漏れても元の値は戻せないが、
+**調べものでも平文は取り出せない。**
+
+- 連携を切るには `mcp_connections` の行を消す（アクセストークンも CASCADE で消える）。退会でも消える
+- 期限切れの行は、次に誰かが連携・更新したときに消える。`mcp_connections` と `mcp_oauth_clients` は自動では消えない
+
 ## ER図（概要）
 
 ```
