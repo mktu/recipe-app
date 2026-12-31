@@ -140,6 +140,19 @@ claude mcp add --scope user recipehub -- npm --prefix <メインのチェック�
 - `npm --prefix` で起動するのは、tsx が `@/` の解決に使う `tsconfig.json` を起動時のディレクトリから探すため
 - `-s` は外さない。npm の表示が標準出力に混ざると、MCP の通信が壊れる
 
+## Gemini からの登録を試すサーバー
+
+スマホの Gemini からマイレシピに登録できるかを試す（#309）。ツールは `save_note` だけ。
+
+```bash
+npm run mcp:trial      # 表示されたパスを控える
+npx ngrok http 3940    # 別ターミナル。<ngrok の URL><控えたパス> を Gemini に登録する
+```
+
+- **認証が無い。** URL を知っている人は誰でも登録できるので、試す間だけ公開する。ローカル DB 以外では起動しない
+- パスは起動のたびに変わる。`MCP_TRIAL_PATH=/mcp-xxxx` を渡すと固定できる（Gemini に登録し直さずに済む）
+- 届いた内容はそのまま標準エラーに出る
+
 ## LINE Login の疎通確認
 
 ウェブログインで得た userId が、`users.line_user_id` にあるかを見る（#309）。

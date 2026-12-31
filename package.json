@@ -25,6 +25,7 @@
     "test:e2e:ui": "playwright test --ui",
     "prepare": "husky",
     "mcp:local": "tsx scripts/mcp-server.ts",
+    "mcp:trial": "tsx scripts/mcp-trial-server.ts",
     "check:line-login": "tsx scripts/check-line-login.ts",
     "try:note-prompt": "tsx scripts/try-note-prompt.ts"
   },

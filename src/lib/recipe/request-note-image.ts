@@ -11,7 +11,7 @@ export function requestNoteImageGeneration(noteId: string): void {
   const supabaseKey = process.env.SUPABASE_SECRET_KEY
   if (!supabaseUrl || !supabaseKey) return
 
-  after(async () => {
+  const request = async () => {
     try {
       const response = await fetch(`${supabaseUrl}/functions/v1/generate-note-images`, {
         method: 'POST',
@@ -24,5 +24,12 @@ export function requestNoteImageGeneration(noteId: string): void {
     } catch (err) {
       console.error('[requestNoteImageGeneration] Failed to call Edge Function:', err)
     }
-  })
+  }
+
+  try {
+    after(request)
+  } catch (err) {
+    // after() は Next.js のリクエストの外（scripts/ の MCP サーバーなど）では例外を投げる
+    console.error('[requestNoteImageGeneration] after() is unavailable:', err)
+  }
 }
