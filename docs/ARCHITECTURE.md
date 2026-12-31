@@ -104,6 +104,7 @@ recipe-app/
 │   │   ├── db/               # Supabase クライアント・クエリ
 │   │   ├── embedding/        # ベクトル埋め込み
 │   │   ├── line/             # LINE Bot・Flex Message
+│   │   ├── mcp/              # MCP のツールの本体（呼び出す入口はまだ無い。#308）
 │   │   ├── recipe/           # レシピ処理ロジック
 │   │   └── scraper/          # JSON-LD・__NEXT_DATA__・OGP スクレイパー
 │   └── types/                # 型定義

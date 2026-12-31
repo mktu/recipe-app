@@ -5,7 +5,7 @@
  * Web（#178）と LINE（#201）で同じものを使う。LINE の返信は1通5000文字までなので短く保つ。
  *
  * 文面のルールはパーサの挙動と1対1で対応している。仕様（docs/NOTE_MARKDOWN_FORMAT.md）や
- * パーサを変えたら、ここも見直すこと。出力例はパーサに通るかを単体テストで確かめている。
+ * パーサを変えたら、ここも見直すこと。書き方のルールを変えたら MCP のツールの説明（src/lib/mcp/save-note.ts）も揃える。出力例はパーサに通るかを単体テストで確かめている。
  * パーサがこのファイルの出力例を参照するので、ここからパーサを import しない（循環する）。
  */
 import { RECIPE_INPUT_END_MARKER, RECIPE_INPUT_PREFIX } from './prefix'
