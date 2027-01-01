@@ -1,9 +1,10 @@
 import type { AuthMetadataOptions } from '@modelcontextprotocol/server'
 import { MCP_PATH, type McpConfig } from '@/lib/mcp/config'
+import { CLIENT_AUTH_METHODS } from './clients'
 import { MCP_SCOPE } from './tokens'
 
 export function buildMetadata({ appUrl }: McpConfig): AuthMetadataOptions {
-  const clientAuthMethods = ['none', 'client_secret_basic', 'client_secret_post']
+  const clientAuthMethods = [...CLIENT_AUTH_METHODS]
   return {
     resourceServerUrl: new URL(appUrl + MCP_PATH),
     resourceName: 'RecipeHub',

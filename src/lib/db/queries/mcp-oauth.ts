@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 const now = () => new Date().toISOString()
 
-export async function insertClient(redirectUris: string[], secretHash: string | null): Promise<string> {
+export async function insertClient(redirectUris: string[], secretHash: string): Promise<string> {
   const { data, error } = await createServerClient()
     .from('mcp_oauth_clients')
     .insert({ redirect_uris: redirectUris, secret_hash: secretHash })
