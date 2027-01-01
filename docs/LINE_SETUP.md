@@ -33,6 +33,10 @@ LINE では LIFF と Messaging API で別のチャネルタイプが必要。開
 |------|--------------|--------------|
 | LIFF エンドポイント URL | develop ブランチの Vercel URL | 本番 Vercel URL |
 | Webhook URL | `https://recipe-app-git-develop-mktus-projects.vercel.app/api/webhook/line` | `https://<本番ドメイン>/api/webhook/line` |
+| LINE ログインのコールバック URL（LINE Login チャネル） | `https://recipe-app-git-develop-mktus-projects.vercel.app/api/mcp/oauth/callback` | `https://<本番ドメイン>/api/mcp/oauth/callback` |
+
+> コールバック URL は AI との連携（MCP。#322）で使う。LIFF だけなら要らないので、ほかの機能が動いていても登録漏れに気付けない。
+> 「ウェブアプリでLINEログインを利用する」をオンにし、環境変数 `NEXT_PUBLIC_APP_URL` と同じドメインで登録する（ずれると LINE の画面で 400 になる）。
 
 ## ローカル開発フロー
 

@@ -137,6 +137,149 @@ export type Database = {
           },
         ]
       }
+      mcp_access_tokens: {
+        Row: {
+          connection_id: string
+          expires_at: string
+          token_hash: string
+        }
+        Insert: {
+          connection_id: string
+          expires_at: string
+          token_hash: string
+        }
+        Update: {
+          connection_id?: string
+          expires_at?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcp_access_tokens_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "mcp_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mcp_connections: {
+        Row: {
+          client_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          refresh_token_hash: string
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          refresh_token_hash: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          refresh_token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcp_connections_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "mcp_oauth_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mcp_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mcp_oauth_clients: {
+        Row: {
+          created_at: string
+          id: string
+          redirect_uris: string[]
+          secret_hash: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          redirect_uris: string[]
+          secret_hash?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          redirect_uris?: string[]
+          secret_hash?: string | null
+        }
+        Relationships: []
+      }
+      mcp_oauth_requests: {
+        Row: {
+          client_id: string
+          client_state: string | null
+          code_challenge: string
+          code_hash: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          redirect_uri: string
+          session_hash: string
+          user_id: string | null
+        }
+        Insert: {
+          client_id: string
+          client_state?: string | null
+          code_challenge: string
+          code_hash?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          redirect_uri: string
+          session_hash: string
+          user_id?: string | null
+        }
+        Update: {
+          client_id?: string
+          client_state?: string | null
+          code_challenge?: string
+          code_hash?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          redirect_uri?: string
+          session_hash?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcp_oauth_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "mcp_oauth_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mcp_oauth_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recipe_ingredients: {
         Row: {
           ingredient_id: string

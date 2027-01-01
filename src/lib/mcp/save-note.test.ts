@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveNoteForAi, saveNoteInput } from './save-note'
+import { findRecentSameNote } from '@/lib/db/queries/recent-note'
 import { saveRecipeNote } from '@/lib/recipe/save-recipe-note'
 
+vi.mock('@/lib/db/queries/recent-note', () => ({ findRecentSameNote: vi.fn() }))
 vi.mock('@/lib/recipe/save-recipe-note', () => ({ saveRecipeNote: vi.fn() }))
 
 const input = {
@@ -12,6 +14,7 @@ const input = {
 
 beforeEach(() => {
   vi.mocked(saveRecipeNote).mockReset()
+  vi.mocked(findRecentSameNote).mockReset().mockResolvedValue(null)
 })
 
 describe('saveNoteForAi', () => {
@@ -26,7 +29,13 @@ describe('saveNoteForAi', () => {
       memo: null,
       cookingTimeMinutes: null,
     })
-    expect(saved).toEqual({ noteId: 'n1', title: '鶏むね肉のレモン蒸し', ingredientCount: 1, stepCount: 2 })
+    expect(saved).toEqual({ noteId: 'n1', title: '鶏むね肉のレモン蒸し', ingredientCount: 1, stepCount: 2, alreadySaved: false })
+  })
+
+  it('直前に同じ内容が登録済みなら、新しく作らずそれを返す', async () => {
+    vi.mocked(findRecentSameNote).mockResolvedValue('n0')
+    expect(await saveNoteForAi('U1', input)).toMatchObject({ noteId: 'n0', alreadySaved: true })
+    expect(saveRecipeNote).not.toHaveBeenCalled()
   })
 
   it('材料のまとまりは、LINE からの登録と同じく分量の側に残す', async () => {
