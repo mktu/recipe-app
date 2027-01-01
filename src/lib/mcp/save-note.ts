@@ -53,11 +53,14 @@ export interface SavedNote {
 /** 登録は済んだのに応答が AI に届かないと、AI は同じ内容で呼び直す。それを同じ登録とみなす時間 */
 const RETRY_WINDOW_MINUTES = 10
 
+/** 渡された内容の誤り。文言をそのまま AI に見せてよい */
+export class InvalidNoteError extends Error {}
+
 /** `lineUserId` の users 行があることを前提にする。作るのは呼び出し元の責務（LINE の Webhook の `ensureUser` と同じ） */
 export async function saveNoteForAi(lineUserId: string, input: SaveNoteInput): Promise<SavedNote> {
   const ingredients = input.ingredients.map(({ name, amount, group }) => withGroup({ name, amount }, group || null))
   const parsed = parseNoteFields({ ...input, ingredients })
-  if (!parsed.data) throw new Error(parsed.error)
+  if (!parsed.data) throw new InvalidNoteError(parsed.error)
 
   const existingId = await findRecentSameNote(lineUserId, parsed.data, RETRY_WINDOW_MINUTES)
   const noteId = existingId ?? (await createNote(lineUserId, parsed.data))

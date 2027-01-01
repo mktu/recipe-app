@@ -56,6 +56,17 @@ export async function findPendingRequest(sessionHash: string): Promise<McpOAuthR
   return data
 }
 
+/** 利用者が居なければ null。DB エラーは「居ない」と区別するため throw する（`getUserIdByLineUserId` は区別しない） */
+export async function findUserId(lineUserId: string): Promise<string | null> {
+  const { data, error } = await createServerClient()
+    .from('users')
+    .select('id')
+    .eq('line_user_id', lineUserId)
+    .maybeSingle()
+  if (error) throw error
+  return data?.id ?? null
+}
+
 export async function setRequestUser(id: string, userId: string): Promise<void> {
   const { error } = await createServerClient().from('mcp_oauth_requests').update({ user_id: userId }).eq('id', id)
   if (error) throw error

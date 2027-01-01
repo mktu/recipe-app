@@ -2,13 +2,12 @@ import {
   approveRequest,
   deleteRequest,
   findPendingRequest,
+  findUserId,
   insertRequest,
   setRequestUser,
   type McpOAuthClient,
   type McpOAuthRequest,
 } from '@/lib/db/queries/mcp-oauth'
-import { createServerClient } from '@/lib/db/client'
-import { getUserIdByLineUserId } from '@/lib/db/queries/users'
 import { CONSENT_PATH, MCP_PATH, type McpConfig } from '@/lib/mcp/config'
 import { hashSecret, randomSecret } from './secrets'
 import { REQUEST_TTL_SECONDS } from './session'
@@ -66,7 +65,7 @@ export async function attachUser(
   lineUserId: string
 ): Promise<ConnectError | null> {
   if (!config.allowedLineUserIds.includes(lineUserId)) return 'not_allowed'
-  const userId = await getUserIdByLineUserId(createServerClient(), lineUserId)
+  const userId = await findUserId(lineUserId)
   if (!userId) return 'no_account'
   await setRequestUser(request.id, userId)
   return null

@@ -12,6 +12,7 @@ import {
 } from '@/lib/mcp/oauth/authorization'
 import { oauthError } from '@/lib/mcp/oauth/errors'
 import { buildLineLoginUrl } from '@/lib/mcp/oauth/line-login'
+import { isAllowedRedirectUri } from '@/lib/mcp/oauth/redirect-uris'
 import { writeSession } from '@/lib/mcp/oauth/session'
 import { mcpRoute } from '@/lib/mcp/route'
 
@@ -23,7 +24,8 @@ export const GET = mcpRoute(async (request, config) => {
   const client = await findClient(params.get('client_id') ?? '')
   const redirectUri = params.get('redirect_uri') ?? ''
   // 送り先を確かめられないうちは、エラーでもリダイレクトしない（オープンリダイレクトになる）
-  if (!client?.redirect_uris.includes(redirectUri)) {
+  // 登録時にも見ているが、あとで送り先を絞ったときに登録済みのクライアントにも効かせる
+  if (!client?.redirect_uris.includes(redirectUri) || !isAllowedRedirectUri(redirectUri)) {
     return oauthError('invalid_request', 'client_id または redirect_uri が不正です')
   }
 

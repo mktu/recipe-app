@@ -11,7 +11,11 @@ import { mcpHandler } from '@/lib/mcp/server'
 
 const verifier = {
   async verifyAccessToken(token: string) {
-    const verified = await verifyAccessToken(token)
+    const verified = await verifyAccessToken(token).catch((error) => {
+      // SDK が 500 に変えて握りつぶすので、ここで記録する
+      console.error('[mcp] トークンを確認できませんでした', error)
+      throw error
+    })
     if (!verified) throw new OAuthError(OAuthErrorCode.InvalidToken, 'トークンが無効です')
     const { clientId, expiresAt, lineUserId } = verified
     return { token, clientId, expiresAt, scopes: [MCP_SCOPE], extra: { lineUserId } }

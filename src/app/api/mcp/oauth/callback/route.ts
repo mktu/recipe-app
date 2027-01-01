@@ -23,6 +23,9 @@ export const GET = mcpRoute(async (request, config) => {
   })
   if (!lineUserId) return NextResponse.redirect(connectErrorUrl(config, 'login_failed'))
 
-  const failure = await attachUser(config, pending, lineUserId)
+  const failure = await attachUser(config, pending, lineUserId).catch((error) => {
+    console.error('[mcp] 利用者を確認できませんでした', error)
+    return 'login_failed' as const
+  })
   return NextResponse.redirect(failure ? connectErrorUrl(config, failure) : config.appUrl + CONSENT_PATH)
 })

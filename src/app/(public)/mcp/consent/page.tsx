@@ -22,7 +22,7 @@ export default async function McpConsentPage({ searchParams }: PageProps<'/mcp/c
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-10">
       {request?.user_id ? (
-        <ConsentForm clientName={describeRedirectUri(request.redirect_uri)} />
+        <ConsentForm clientName={describeRedirectUri(request.redirect_uri)} requestId={request.id} />
       ) : (
         <ConnectErrorMessage error={typeof error === 'string' ? error : 'expired'} />
       )}

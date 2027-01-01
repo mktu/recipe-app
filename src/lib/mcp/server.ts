@@ -1,5 +1,12 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
-import { SAVE_NOTE_DESCRIPTION, saveNoteForAi, saveNoteInput } from './save-note'
+import { InvalidNoteError, SAVE_NOTE_DESCRIPTION, saveNoteForAi, saveNoteInput } from './save-note'
+
+/** SDK はツールの例外をログに出さず、文言をそのまま AI に返す。ここで記録し、DB の文言は渡さない */
+function toToolError(error: unknown): Error {
+  if (error instanceof InvalidNoteError) return error
+  console.error('[mcp] save_note に失敗しました', error)
+  return new Error('登録に失敗しました')
+}
 
 function createServer(lineUserId: string): McpServer {
   const server = new McpServer({ name: 'recipehub', title: 'RecipeHub', version: '1.0.0' })
@@ -12,7 +19,9 @@ function createServer(lineUserId: string): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     async (input) => {
-      const saved = await saveNoteForAi(lineUserId, input)
+      const saved = await saveNoteForAi(lineUserId, input).catch((error) => {
+        throw toToolError(error)
+      })
       const message = saved.alreadySaved ? '直前に同じ内容で登録済みです' : 'マイレシピに登録しました'
       return { content: [{ type: 'text', text: JSON.stringify({ message, ...saved }) }] }
     }
