@@ -104,6 +104,7 @@ recipe-app/
 │   │   ├── db/               # Supabase クライアント・クエリ
 │   │   ├── embedding/        # ベクトル埋め込み
 │   │   ├── line/             # LINE Bot・Flex Message
+│   │   ├── mcp/              # AI（Gemini）からのマイレシピ登録。MCP のツールと OAuth 認可サーバー（#322）
 │   │   ├── recipe/           # レシピ処理ロジック
 │   │   └── scraper/          # JSON-LD・__NEXT_DATA__・OGP スクレイパー
 │   └── types/                # 型定義
@@ -257,6 +258,8 @@ graph TB
 | `/api/notes/[id]/image` | POST/DELETE | IDトークン | マイレシピの AI 画像の作り直し・外す（#293）。作り直しは `pending` にして生成を頼むだけで、差し替えは生成が成功したとき |
 | `/api/track/recipe/[id]` | GET/POST | POSTのみIDトークン | 閲覧記録（GET: LINE用リダイレクト・認証不要、POST: LIFF用） |
 | `/api/webhook/line` | POST | LINE署名検証 | LINE Webhook（`validateSignature`） |
+| `/api/mcp` | POST | RecipeHub のアクセストークン | AI（Gemini）からのマイレシピ登録（MCP）。`MCP_ALLOWED_LINE_USER_IDS` の LINE アカウントだけが使え、空の環境では下の行も含めて 404（#322） |
+| `/api/mcp/oauth/*`, `/.well-known/*` | - | - | 上のトークンを発行する OAuth 認可サーバー。本人確認は LINE Login のウェブログイン、許可画面は `/mcp/consent` |
 
 > dev モード（`NEXT_PUBLIC_LIFF_ID` 空）では ID トークン検証をバイパスし `dev-user-001` として扱う（`src/lib/auth/verify-line-token.ts`）。
 
